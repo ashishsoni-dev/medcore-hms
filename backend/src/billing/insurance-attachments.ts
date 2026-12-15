@@ -5,7 +5,7 @@ import type { AuditContext } from '../auth/auth-audit';
 import { isAuthId } from '../auth/auth-secrets';
 import { AuthHttpError, invalidRequest } from '../auth/http-policy';
 import { validClinicalKey } from '../database/clinical-key';
-import { attachmentHash, attachmentName, LocalAttachmentStorage, MAX_ATTACHMENT_BYTES, storageKey, validatedAttachment } from '../medical-records/attachment-storage';
+import { attachmentHash, attachmentName, createAttachmentStorage, MAX_ATTACHMENT_BYTES, storageKey, validatedAttachment } from '../medical-records/attachment-storage';
 import { lockPatientIdentity } from '../patients/patient-identity';
 import { conflict, missing } from './invoice-draft';
 import { claimStatuses, financeScope, type FinancePermission } from './insurance-policy';
@@ -37,7 +37,7 @@ async function documents(tx:AuthTransaction,h:string,id:string):Promise<Stored[]
   rows.forEach(r=>projection(r,h,id));
   return rows;
 }
-export async function uploadClaimDocument(tx:AuthTransaction,actor:CurrentUser,id:string,raw:unknown,key:unknown,context:AuditContext,storage=new LocalAttachmentStorage()):Promise<InsuranceClaimDocument> {
+export async function uploadClaimDocument(tx:AuthTransaction,actor:CurrentUser,id:string,raw:unknown,key:unknown,context:AuditContext,storage=createAttachmentStorage()):Promise<InsuranceClaimDocument> {
   const h=scope(actor,'POST /insurance-claims/:id/attachments');
   if (!isAuthId(id)) invalidRequest();
   const file=validatedAttachment(raw);
@@ -72,7 +72,7 @@ export async function listClaimDocuments(tx:AuthTransaction,actor:CurrentUser,id
   await lockClaim(tx,h,id);
   return (await documents(tx,h,id)).map(r=>projection(r,h,id));
 }
-export async function readClaimDocument(tx:AuthTransaction,actor:CurrentUser,id:string,attachmentId:string,key:unknown,storage=new LocalAttachmentStorage()) {
+export async function readClaimDocument(tx:AuthTransaction,actor:CurrentUser,id:string,attachmentId:string,key:unknown,storage=createAttachmentStorage()) {
   const h=scope(actor,'GET /insurance-claims/:id/attachments');
   if (!isAuthId(id) || !isAuthId(attachmentId)) invalidRequest();
   if (!validClinicalKey(key)) unavailable();

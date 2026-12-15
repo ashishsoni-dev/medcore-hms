@@ -78,6 +78,7 @@
     "test:coverage": "jest --config jest.config.cjs --runInBand --coverage --json --outputFile=coverage/jest/test-results.json"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1190.0",
     "@medcore/types": "workspace:*",
     "@nestjs/common": "11.x",
     "@nestjs/core": "11.x",

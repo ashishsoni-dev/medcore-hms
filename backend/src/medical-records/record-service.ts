@@ -36,7 +36,7 @@ import {
 import { historyInput } from './history-policy';
 import { insertHistory, readHistory } from './history-service';
 import {
-  LocalAttachmentStorage,
+  createAttachmentStorage,
   attachmentHash,
   attachmentName,
   MAX_ATTACHMENT_BYTES,
@@ -573,7 +573,7 @@ export async function appendMedicalAttachment(
   raw: unknown,
   key: unknown,
   context: AuditContext,
-  storage = new LocalAttachmentStorage(),
+  storage = createAttachmentStorage(),
 ): Promise<RecordAttachment> {
   if (!recordActor(actor, 'POST /medical-records/:id/attachments')) forbidden();
   const file = validatedAttachment(raw);
@@ -614,7 +614,7 @@ export async function readMedicalAttachment(
   actor: CurrentUser,
   id: string,
   key: unknown,
-  storage = new LocalAttachmentStorage(),
+  storage = createAttachmentStorage(),
 ): Promise<{ attachment: RecordAttachment; bytes: Buffer }> {
   if (
     !permits(actor, 'GET /attachments/:id') ||

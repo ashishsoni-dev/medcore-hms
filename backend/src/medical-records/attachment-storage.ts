@@ -13,6 +13,7 @@ import { AuthHttpError } from '../auth/http-policy';
 import { isAuthId } from '../auth/auth-secrets';
 import { validClinicalKey } from '../database/clinical-key';
 import type { RecordAttachment } from '@medcore/types';
+import { s3AttachmentTransport, type CloudAttachmentTransport } from './s3-attachment-transport';
 
 export const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 export const uploadPath =
@@ -234,8 +235,66 @@ async function directory(path: string) {
   if (normalize(resolved) !== normalize(path)) unavailable();
   return resolved;
 }
+type AttachmentMetadata = Pick<RecordAttachment, 'id' | 'hospitalId' | 'fileName' | 'mimeType' | 'sizeBytes'>;
+export interface AttachmentStorage {
+  write(hospitalId: string, id: string, bytes: Buffer, key: unknown): Promise<void>;
+  read(attachment: AttachmentMetadata, key: unknown, sha256: string): Promise<Buffer>;
+}
+function envelopeSize(attachment: AttachmentMetadata): number {
+  if (!Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 1 || attachment.sizeBytes > MAX_ATTACHMENT_BYTES) unavailable();
+  return attachment.sizeBytes + 29;
+}
+function seal(hospitalId: string, id: string, bytes: Buffer, key: unknown): Buffer {
+  if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > MAX_ATTACHMENT_BYTES) unavailable();
+  const iv = randomBytes(12),
+    cipher = createCipheriv('aes-256-gcm', encryptionKey(key), iv);
+  cipher.setAAD(Buffer.from(storageKey(hospitalId, id)));
+  const data = Buffer.concat([cipher.update(bytes), cipher.final()]);
+  return Buffer.concat([Buffer.from([1]), iv, cipher.getAuthTag(), data]);
+}
+function unseal(attachment: AttachmentMetadata, envelope: Buffer, key: unknown, sha256: string): Buffer {
+  if (envelope.length !== envelopeSize(attachment) || envelope[0] !== 1) unavailable();
+  const decipher = createDecipheriv('aes-256-gcm', encryptionKey(key), envelope.subarray(1, 13));
+  decipher.setAAD(Buffer.from(storageKey(attachment.hospitalId, attachment.id)));
+  decipher.setAuthTag(envelope.subarray(13, 29));
+  const bytes = Buffer.concat([decipher.update(envelope.subarray(29)), decipher.final()]);
+  if (attachmentHash(bytes) !== sha256 || !validatedAttachment({
+    originalname: attachment.fileName, mimetype: attachment.mimeType,
+    size: attachment.sizeBytes, buffer: bytes,
+  })) unavailable();
+  return bytes;
+}
+
+/** Logical storage identity stays stable for database metadata and GCM AAD across providers. */
+export function cloudObjectKey(hospitalId: string, id: string): string {
+  return `${storageKey(hospitalId, id)}.bin`;
+}
+
+export class S3AttachmentStorage implements AttachmentStorage {
+  constructor(private readonly transport: CloudAttachmentTransport) {}
+  async write(hospitalId: string, id: string, bytes: Buffer, key: unknown) {
+    try {
+      await this.transport.put(cloudObjectKey(hospitalId, id), seal(hospitalId, id, bytes, key));
+    } catch { unavailable(); }
+  }
+  async read(attachment: AttachmentMetadata, key: unknown, sha256: string) {
+    try {
+      const envelope = await this.transport.get(cloudObjectKey(attachment.hospitalId, attachment.id), envelopeSize(attachment));
+      return unseal(attachment, envelope, key, sha256);
+    } catch { unavailable(); }
+  }
+}
+
+/** No remote access unless explicitly configured; no fallback from failed cloud storage. */
+export function createAttachmentStorage(env: Readonly<Record<string, string | undefined>> = process.env): AttachmentStorage {
+  const provider = env.MEDCORE_ATTACHMENT_PROVIDER ?? 'local';
+  if (provider === 'local') return new LocalAttachmentStorage(env.MEDCORE_ATTACHMENT_DIR);
+  if (provider !== 's3') unavailable();
+  try { return new S3AttachmentStorage(s3AttachmentTransport(env)); } catch { unavailable(); }
+}
+
 /** Private persistent files; only UUIDs form the path, never names or storage keys from a client. */
-export class LocalAttachmentStorage {
+export class LocalAttachmentStorage implements AttachmentStorage {
   constructor(
     private readonly root = process.env.MEDCORE_ATTACHMENT_DIR ??
       (process.env.NODE_ENV === 'production'
@@ -256,16 +315,7 @@ export class LocalAttachmentStorage {
   }
   async write(hospitalId: string, id: string, bytes: Buffer, key: unknown) {
     const name = await this.path(hospitalId, id),
-      iv = randomBytes(12),
-      cipher = createCipheriv('aes-256-gcm', encryptionKey(key), iv);
-    cipher.setAAD(Buffer.from(storageKey(hospitalId, id)));
-    const data = Buffer.concat([cipher.update(bytes), cipher.final()]),
-      envelope = Buffer.concat([
-        Buffer.from([1]),
-        iv,
-        cipher.getAuthTag(),
-        data,
-      ]);
+      envelope = seal(hospitalId, id, bytes, key);
     const file = await open(name, 'wx', 0o600);
     let saved = false;
     try {
@@ -281,10 +331,7 @@ export class LocalAttachmentStorage {
     }
   }
   async read(
-    attachment: Pick<
-      RecordAttachment,
-      'id' | 'hospitalId' | 'fileName' | 'mimeType' | 'sizeBytes'
-    >,
+    attachment: AttachmentMetadata,
     key: unknown,
     sha256: string,
   ) {
@@ -294,8 +341,7 @@ export class LocalAttachmentStorage {
       if (
         !info.isFile() ||
         info.isSymbolicLink() ||
-        info.size !== attachment.sizeBytes + 29 ||
-        info.size > MAX_ATTACHMENT_BYTES + 29
+        info.size !== envelopeSize(attachment)
       )
         unavailable();
       const file = await open(name, 'r');
@@ -318,31 +364,7 @@ export class LocalAttachmentStorage {
       } finally {
         await file.close();
       }
-      if (envelope[0] !== 1) unavailable();
-      const decipher = createDecipheriv(
-        'aes-256-gcm',
-        encryptionKey(key),
-        envelope.subarray(1, 13),
-      );
-      decipher.setAAD(
-        Buffer.from(storageKey(attachment.hospitalId, attachment.id)),
-      );
-      decipher.setAuthTag(envelope.subarray(13, 29));
-      const bytes = Buffer.concat([
-        decipher.update(envelope.subarray(29)),
-        decipher.final(),
-      ]);
-      if (
-        attachmentHash(bytes) !== sha256 ||
-        !validatedAttachment({
-          originalname: attachment.fileName,
-          mimetype: attachment.mimeType,
-          size: attachment.sizeBytes,
-          buffer: bytes,
-        })
-      )
-        unavailable();
-      return bytes;
+      return unseal(attachment, envelope, key, sha256);
     } catch {
       unavailable();
     }

@@ -31,6 +31,7 @@ backend/prisma/seed.cjs
 backend/prisma/verify.cjs
 backend/scripts/bootstrap-admin.cjs
 backend/scripts/check-brevo-live.cjs
+backend/scripts/check-s3-live.cjs
 backend/scripts/configure-auth.cjs
 backend/scripts/configure-clinical.cjs
 backend/scripts/generate-openapi.cjs
@@ -152,6 +153,7 @@ backend/src/medical-records/history-service.ts
 backend/src/medical-records/medical-records.controller.ts
 backend/src/medical-records/record-policy.ts
 backend/src/medical-records/record-service.ts
+backend/src/medical-records/s3-attachment-transport.ts
 backend/src/notifications/brevo-email.ts
 backend/src/notifications/delivery-main.ts
 backend/src/notifications/delivery-providers.ts
@@ -299,6 +301,7 @@ backend/tests/rbac-http-check.cjs
 backend/tests/rbac-policy.test.cjs
 backend/tests/realtime-db-scenario.cjs
 backend/tests/realtime-policy.test.cjs
+backend/tests/s3-attachment-storage.test.cjs
 backend/tests/safe-log.test.cjs
 backend/tests/scheduled-alerts-db-scenario.cjs
 backend/tests/scheduled-alerts.test.cjs
@@ -360,6 +363,7 @@ docs/rbac-bootstrap.md
 docs/scheduled-notifications.md
 docs/session-management.md
 docs/staff-management.md
+docs/supabase-storage.md
 docs/swagger-openapi.md
 docs/test-payment-gateways.md
 docs/ward-directory.md

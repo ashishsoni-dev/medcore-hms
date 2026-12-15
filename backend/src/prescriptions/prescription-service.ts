@@ -14,7 +14,7 @@ import { isAuthId } from '../auth/auth-secrets';
 import { validClinicalKey } from '../database/clinical-key';
 import { lockPatientIdentity } from '../patients/patient-identity';
 import {
-  LocalAttachmentStorage,
+  createAttachmentStorage,
   attachmentHash,
   storageKey,
 } from '../medical-records/attachment-storage';
@@ -131,7 +131,7 @@ export async function saveSignature(
   raw: unknown,
   key: unknown,
   context: AuditContext,
-  storage = new LocalAttachmentStorage(),
+  storage = createAttachmentStorage(),
 ): Promise<Attachment> {
   const hospitalId = scope(actor, 'POST /doctors/:id/signature');
   if (!isAuthId(doctorId) || actor.doctorId !== doctorId) missing();
@@ -182,7 +182,7 @@ export async function issuePrescription(
   raw: PrescriptionInput,
   key: unknown,
   context: AuditContext,
-  storage = new LocalAttachmentStorage(),
+  storage = createAttachmentStorage(),
 ): Promise<Prescription> {
   const hospitalId = scope(actor, 'POST /prescriptions'),
     input = prescriptionInput(raw);
@@ -463,7 +463,7 @@ export async function readPrescriptionDocument(
   actor: CurrentUser,
   id: string,
   key: unknown,
-  storage = new LocalAttachmentStorage(),
+  storage = createAttachmentStorage(),
 ): Promise<{ document: PrescriptionDocument; signature: Buffer }> {
   const row = await authorizePrescriptionPdf(tx, actor, id);
   requireKey(key);

@@ -6,7 +6,7 @@ import { isAuthId } from '../auth/auth-secrets';
 import { AuthHttpError, invalidRequest } from '../auth/http-policy';
 import { permits } from '../auth/rbac-policy';
 import { validClinicalKey } from '../database/clinical-key';
-import { attachmentHash, attachmentName, LocalAttachmentStorage, MAX_ATTACHMENT_BYTES, storageKey, validatedAttachment } from '../medical-records/attachment-storage';
+import { attachmentHash, attachmentName, createAttachmentStorage, MAX_ATTACHMENT_BYTES, storageKey, validatedAttachment } from '../medical-records/attachment-storage';
 import { lockLabOrder } from './order-service';
 
 interface StoredPdf {
@@ -32,7 +32,7 @@ export async function assertUnusedLabPdfs(tx: AuthTransaction, h: string, orderI
   const available = rows.map(r => projection(r, h, orderId));
   if (ids.some(id => !available.some(a => a.id === id))) missing();
 }
-export async function uploadLabPdf(tx: AuthTransaction, actor: CurrentUser, orderId: string, raw: unknown, key: unknown, context: AuditContext, storage = new LocalAttachmentStorage()): Promise<LabOrderPdf> {
+export async function uploadLabPdf(tx: AuthTransaction, actor: CurrentUser, orderId: string, raw: unknown, key: unknown, context: AuditContext, storage = createAttachmentStorage()): Promise<LabOrderPdf> {
   if (!actor.hospitalId || !permits(actor, 'POST /lab-orders/:id/attachments')) throw new AuthHttpError(403, 'FORBIDDEN', 'Access denied.');
   const h = actor.hospitalId;
   if (!isAuthId(orderId)) invalidRequest();
@@ -66,7 +66,7 @@ export async function listLabPdfs(tx: AuthTransaction, actor: CurrentUser, repor
   return (await unusedPdfs(tx, report.hospitalId, report.id)).map(r => projection(r, report.hospitalId, report.id));
 }
 /** Never download a previous revision, or an unused file for a doctor/patient. */
-export async function readLabPdf(tx: AuthTransaction, actor: CurrentUser, report: LabReportDetail, attachmentId: string, key: unknown, storage = new LocalAttachmentStorage()) {
+export async function readLabPdf(tx: AuthTransaction, actor: CurrentUser, report: LabReportDetail, attachmentId: string, key: unknown, storage = createAttachmentStorage()) {
   if (!isAuthId(attachmentId)) invalidRequest();
   if (actor.hospitalId !== report.hospitalId || !permits(actor, 'GET /lab-orders/:id/report')) missing();
   if (actor.role === 'DOCTOR' && actor.doctorId !== report.doctorId || actor.role === 'PATIENT' && actor.patientId !== report.patientId || actor.role !== 'LAB_TECHNICIAN' && report.status !== 'APPROVED') missing();
