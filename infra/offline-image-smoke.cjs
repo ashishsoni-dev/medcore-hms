@@ -19,7 +19,7 @@ function common(kind) {
   }
   for (const name of ['DATABASE_URL','APP_DATABASE_URL','AUTH_JWT_SECRET','AUTH_CSRF_SECRET',
     'AUTH_CHALLENGE_SECRET','AUTH_REDIS_URL','MEDCORE_CLINICAL_KEY','AUTH_GOOGLE_CLIENT_SECRET',
-    'STRIPE_SECRET_KEY','RAZORPAY_KEY_SECRET','RESEND_API_KEY','TWILIO_AUTH_TOKEN']) {
+    'STRIPE_SECRET_KEY','RAZORPAY_KEY_SECRET','RESEND_API_KEY','BREVO_API_KEY','TWILIO_AUTH_TOKEN']) {
     assert.equal(process.env[name], undefined, `Unexpected configured secret: ${name}`);
   }
   assert.equal(execFileSync('pnpm', ['--version'], { encoding: 'utf8', timeout: 15000 }).trim(), '9.15.9');
@@ -32,6 +32,8 @@ async function backend() {
   assert.equal(process.env.PAYMENT_STRIPE_MODE, 'offline');
   assert.equal(process.env.PAYMENT_RAZORPAY_MODE, 'offline');
   assert.equal(process.env.PAYMENT_DEMO_MODE, 'true');
+  assert.equal(process.env.AUTH_EMAIL_PROVIDER, 'offline');
+  assert.equal(process.env.NOTIFICATION_BREVO_DEMO_FALLBACK, 'false');
   assert.equal(process.env.NOTIFICATION_EMAIL_PROVIDER, 'offline');
   assert.equal(process.env.NOTIFICATION_SMS_PROVIDER, 'offline');
   assert.equal(process.env.NOTIFICATION_DEMO_MODE, 'true');

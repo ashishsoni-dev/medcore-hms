@@ -72,9 +72,11 @@ function Panel({
       <div className="auth-notice">
         <Info aria-hidden="true" />
         <p>
-          <strong>Local demonstration.</strong> Use fictional details only.
-          Email and phone codes are available through the restricted local
-          inbox; no external messages are sent.
+          {process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_MEDCORE_LOCAL_DEMO === 'true' ? (
+            <><strong>Local demonstration.</strong> Use fictional details only. Email and phone codes are available through the restricted local inbox; no external messages are sent.</>
+          ) : (
+            <><strong>Fictional demonstration.</strong> Use fictional details only. Real email delivery is restricted to approved test addresses. Other supported demonstration challenges use the private operator inbox; SMS is not sent externally.</>
+          )}
         </p>
       </div>
       {children}
@@ -839,7 +841,7 @@ export function RecoveryForm() {
               maxLength={80}
               required
               disabled={s.busy || finished}
-              hint="Use the private local inbox; never share the token or paste it into a URL."
+              hint="Use your authorized email or private demonstration inbox; never share the token or paste it into a URL."
             />
             <PasswordField
               id="reset-password"
@@ -1094,7 +1096,7 @@ export function VerificationForm({ phone = false }: { phone?: boolean }) {
               {challenge.delivery === 'LOCAL_RESTRICTED'
                 ? 'Retrieve the code privately using the restricted local operator inbox.'
                 : challenge.delivery === 'QUEUED'
-                  ? 'Use the code delivered to your verified contact.'
+                  ? 'Check your approved email inbox for the verification code.'
                   : 'Delivery is unavailable.'}
             </p>
           </div>

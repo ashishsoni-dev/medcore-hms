@@ -18,9 +18,9 @@ async function readyWithin<T>(ready: Promise<T>): Promise<T> {
 /** Independent queues: an email error or retry cannot block SMS, and neither
  * queue can change an in-app notification. PostgreSQL is the durable outbox.
  * No transport is enabled unless explicitly injected by the trusted runtime. */
-export async function startDeliveryWorkers(db: AccountDatabase, redisUrl: string, transports: DeliveryTransports = {}, prefix = deliveryPrefix, simulate = false) {
+export async function startDeliveryWorkers(db: AccountDatabase, redisUrl: string, transports: DeliveryTransports = {}, prefix = deliveryPrefix, simulate = false, hybridDemo = false) {
   if (prefix !== deliveryPrefix && !/^medcore:delivery:test:[0-9a-f]{32}$/.test(prefix)) throw new Error('Invalid external notification queue namespace');
-  if (typeof simulate !== 'boolean' || (simulate && Object.keys(transports).length)) throw new Error('Invalid demonstration notification mode');
+  if (typeof simulate !== 'boolean' || (simulate && Object.keys(transports).length) || typeof hybridDemo !== 'boolean' || (hybridDemo && (simulate || !transports.EMAIL || !!transports.SMS))) throw new Error('Invalid demonstration notification mode');
   if (Object.keys(transports).some(key => !deliveryChannels.some(channel => channel === key && typeof transports[channel] === 'function'))) throw new Error('Invalid external notification transports');
   const queues: Queue[] = [], workers: Worker[] = [];
   let closing: Promise<void> | undefined;
@@ -42,7 +42,7 @@ export async function startDeliveryWorkers(db: AccountDatabase, redisUrl: string
       await queue.setGlobalConcurrency(1);
       await queue.upsertJobScheduler(`scan-${kind}-v1`, { every: 30000 }, { name: kind, data: { version: 1 }, opts: jobOptions });
       await queue.add(kind, { version: 1 }, { ...jobOptions, jobId: `startup-${Math.floor(Date.now()/30000)}` });
-      const worker = new Worker(kind, job => runExternalDeliveryJob(db, channel, job.name, job.data, transport, simulate), {
+      const worker = new Worker(kind, job => runExternalDeliveryJob(db, channel, job.name, job.data, transport, simulate || (hybridDemo && channel === 'SMS'), hybridDemo && channel === 'EMAIL'), {
         prefix, connection: redisConnection(redisUrl, true), concurrency: 1,
       });
       workers.push(worker);

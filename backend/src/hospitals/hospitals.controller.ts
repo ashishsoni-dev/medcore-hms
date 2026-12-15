@@ -1,4 +1,3 @@
-import { localDeliveryAvailable } from '../auth/local-delivery';
 import {
   Body,
   Controller,
@@ -60,14 +59,14 @@ export class HospitalsController {
       hashPassword,
       issueInvitation: (tx: AuthTransaction, id: string) =>
         this.runtime.accounts.challenges(context, tx).issueStaffInvitation(id),
-      ensureDelivery: () => {
-        if (!localDeliveryAvailable(this.runtime.config))
+      ensureDelivery: (email: string) => {
+        if (!this.runtime.delivery.method('STAFF_INVITATION', email))
           throw new AuthHttpError(
             503,
             'ONLINE_SERVICE_REQUIRED',
             'Online invitation delivery is not configured.',
           );
-        this.runtime.delivery.ensureAvailable();
+        this.runtime.delivery.ensureAvailable('STAFF_INVITATION', email);
       },
     };
   }

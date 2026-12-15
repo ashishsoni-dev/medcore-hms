@@ -30,6 +30,7 @@ backend/prisma/schema.prisma
 backend/prisma/seed.cjs
 backend/prisma/verify.cjs
 backend/scripts/bootstrap-admin.cjs
+backend/scripts/check-brevo-live.cjs
 backend/scripts/configure-auth.cjs
 backend/scripts/configure-clinical.cjs
 backend/scripts/generate-openapi.cjs
@@ -151,6 +152,7 @@ backend/src/medical-records/history-service.ts
 backend/src/medical-records/medical-records.controller.ts
 backend/src/medical-records/record-policy.ts
 backend/src/medical-records/record-service.ts
+backend/src/notifications/brevo-email.ts
 backend/src/notifications/delivery-main.ts
 backend/src/notifications/delivery-providers.ts
 backend/src/notifications/delivery-templates.ts
@@ -224,6 +226,7 @@ backend/tests/availability-http-check.cjs
 backend/tests/availability-policy.test.cjs
 backend/tests/billing-documents-http-scenario.cjs
 backend/tests/billing-documents.test.cjs
+backend/tests/brevo-email.test.cjs
 backend/tests/care-dashboard.test.cjs
 backend/tests/check-jest-report.cjs
 backend/tests/complete-dashboard-http-scenario.cjs
@@ -325,6 +328,7 @@ docs/authentication-frontend.md
 docs/authentication-http.md
 docs/authentication-layouts.md
 docs/billing-layouts.md
+docs/brevo-email.md
 docs/care-layouts.md
 docs/clinical-layouts.md
 docs/core-dashboards.md

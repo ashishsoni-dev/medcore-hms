@@ -37,7 +37,7 @@ interface Dependencies {
     tx: AuthTransaction,
     id: string,
   ) => Promise<ChallengeDelivery | null>;
-  ensureDelivery: () => void;
+  ensureDelivery: (email: string) => void;
 }
 interface StaffResult {
   user: StaffSummary;
@@ -187,7 +187,7 @@ export async function provisionStaff(
   await verified(tx, hospitalId);
   await departmentLock(tx, hospitalId);
   const departments = await validateDepartments(tx, hospitalId, ids);
-  deps.ensureDelivery();
+  deps.ensureDelivery(input.email);
   const id = randomUUID(),
     hash = await deps.hashPassword(`Aa7!${newOpaqueSecret()}`);
   const inserted = await tx.$queryRaw<
@@ -240,7 +240,7 @@ export async function updateStaff(
       if (row.active) return { user: project(row), delivery: null };
       await validateDepartments(tx, hospitalId, row.departmentIds);
       if (activationState(row) === 'UNACTIVATED') {
-        deps.ensureDelivery();
+        deps.ensureDelivery(row.email);
         const delivery = await invite(tx, deps, id);
         await audit(
           tx,

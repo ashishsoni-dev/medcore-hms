@@ -1,5 +1,7 @@
 # Notification delivery — Phase 3.6d and 3.7d
 
+**Phase 5 update:** See [Brevo email integration](brevo-email.md) for the optional hosted fictional-demo configuration. The local defaults below remain unchanged. The explicit Brevo hybrid mode supports real approved email plus labelled fictional email/SMS simulation; it never falls back to simulation after a real send fails.
+
 ## Current demonstration policy (Step 3.7d)
 
 Under the approved workflow v2.0, the delivery worker defaults to simulation in development. In production the operator must explicitly set `NOTIFICATION_DEMO_MODE=true`; the default there remains disabled/offline. Keep `NOTIFICATION_EMAIL_PROVIDER=offline` and `NOTIFICATION_SMS_PROVIDER=offline` (or unset). Demo and actual provider transports cannot run together in the same worker; stop old workers before changing configuration. No API credentials, external sends, new dependency or migration is needed. Previously completed provider code is retained, not required to be activated. `NOTIFICATION_DEMO_MODE=false` restores the prior offline behavior.

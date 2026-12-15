@@ -2,6 +2,7 @@ import { normalizeEmail, normalizePhone } from '../auth/account-input';
 import { isAuthId } from '../auth/auth-secrets';
 import type { DeliveryEnvelope, DeliveryOutcome, DeliveryTransport, DeliveryTransports } from './external-delivery';
 import { validDeliveryText } from './delivery-templates';
+import { brevoMailer } from './brevo-email';
 
 type Environment = Readonly<Record<string, string | undefined>>;
 type Fetcher = typeof fetch;
@@ -81,6 +82,17 @@ function resendTransport(env: Environment, request: Fetcher): DeliveryTransport 
     } catch { return rejected; }
   };
 }
+function brevoTransport(env: Environment, request: Fetcher): DeliveryTransport {
+  const mailer = brevoMailer(env, request);
+  return async envelope => {
+    if (!envelope || envelope.channel !== 'EMAIL' || !isAuthId(envelope.id) || !mailer.allows(envelope.to)
+      || Object.keys(envelope).length !== 5 || !['id','channel','to','subject','text'].every(key => Object.hasOwn(envelope, key))
+      || !validDeliveryText('EMAIL', envelope.subject, envelope.text)) return rejected;
+    const reference = await mailer.send(envelope.to, envelope.subject, envelope.text);
+    // Unknown outcomes and quota/rate errors are terminal; never replay a Brevo send.
+    return reference ? { status: 'accepted', reference } : rejected;
+  };
+}
 function twilioTransport(env: Environment, request: Fetcher): DeliveryTransport {
   const account = required(env, 'TWILIO_ACCOUNT_SID', /^AC[0-9a-fA-F]{32}$/);
   const token = required(env, 'TWILIO_AUTH_TOKEN', /^[0-9a-fA-F]{32}$/);
@@ -112,9 +124,9 @@ export function deliveryTransports(mode: 'development' | 'production', env: Envi
   if (mode !== 'development' && mode !== 'production') return invalid();
   const email = env.NOTIFICATION_EMAIL_PROVIDER ?? 'offline';
   const sms = env.NOTIFICATION_SMS_PROVIDER ?? 'offline';
-  if (!['offline','resend'].includes(email) || !['offline','twilio'].includes(sms)) return invalid();
+  if (!['offline','resend','brevo'].includes(email) || !['offline','twilio'].includes(sms)) return invalid();
   if (email === 'offline' && sms === 'offline') return Object.freeze({});
   if (mode !== 'production' || env.NOTIFICATION_EXTERNAL_ACTIVATION !== 'approved-demo' || typeof request !== 'function') return invalid();
-  return Object.freeze({ ...(email === 'resend' ? { EMAIL: resendTransport(env, request) } : {}),
+  return Object.freeze({ ...(email === 'resend' ? { EMAIL: resendTransport(env, request) } : email === 'brevo' ? { EMAIL: brevoTransport(env, request) } : {}),
     ...(sms === 'twilio' ? { SMS: twilioTransport(env, request) } : {}) });
 }

@@ -31,7 +31,7 @@ interface AdminDependencies {
     tx: AuthTransaction,
     userId: string,
   ) => Promise<ChallengeDelivery | null>;
-  ensureDelivery: () => void;
+  ensureDelivery: (email: string) => void;
 }
 interface AdminResult {
   user: HospitalAdminSummary;
@@ -148,7 +148,7 @@ export async function provisionHospitalAdmin(
 ): Promise<AdminResult> {
   platform(actor, hospitalId);
   verified(await hospitalStatus(tx, hospitalId));
-  deps.ensureDelivery();
+  deps.ensureDelivery(input.email);
   const id = randomUUID();
   // A high-entropy initial password is immediately discarded; no known/default password exists.
   const hash = await deps.hashPassword(`Aa7!${newOpaqueSecret()}`);
@@ -195,7 +195,7 @@ export async function updateHospitalAdmin(
     verified(status);
     if (row.active) return { user: project(row), delivery: null };
     if (activationState(row) === 'UNACTIVATED') {
-      deps.ensureDelivery();
+      deps.ensureDelivery(row.email);
       const delivery = await invite(tx, deps, id);
       await audit(
         tx,

@@ -89,7 +89,7 @@ function AdminEditor({
         <DialogDescription>
           {row
             ? 'The hospital, role and email cannot be changed here.'
-            : 'A single-use activation token is delivered to the restricted local inbox. No password is set by the Super Admin.'}{' '}
+            : 'A single-use activation token is issued through the configured delivery channel. No password is set by the Super Admin.'}{' '}
           Use fictional information only.
         </DialogDescription>
         <form className="mt-4 space-y-4" onSubmit={submit}>
@@ -234,7 +234,7 @@ export function HospitalAdministrators({
         await client.provisionHospitalAdmin(user.id, hospital.id, input);
         setPage(1);
         setMessage(
-          'Administrator created. Activation invitation delivered to the private local inbox.',
+          'Administrator created. Activation invitation issued through the configured delivery channel.',
         );
       }
       setEditor(null);
@@ -273,7 +273,7 @@ export function HospitalAdministrators({
         active
           ? next.active
             ? 'Administrator enabled. Previous sessions remain revoked.'
-            : 'New activation invitation delivered to the private local inbox.'
+            : 'New activation invitation issued through the configured delivery channel.'
           : row.active
             ? 'Administrator disabled. Existing sessions revoked.'
             : 'Outstanding activation invitation cancelled.',

@@ -218,8 +218,8 @@ async function claim(tx: AuthTransaction, channel: ExternalChannel, id: string, 
  * during provider I/O. Real-provider status means acceptance, not final delivery.
  * Simulated deliveries use a separate atomic path and a distinct reference.
  * No automatic replay after an ambiguous acknowledgement or a crashed sender. */
-export async function processExternalDelivery(db: AccountDatabase, channel: ExternalChannel, id: string, transport?: DeliveryTransport, simulate = false): Promise<void> {
-  if (!externalChannel(channel) || !isAuthId(id) || (transport !== undefined && typeof transport !== 'function') || typeof simulate !== 'boolean' || (simulate && transport)) return unavailable();
+export async function processExternalDelivery(db: AccountDatabase, channel: ExternalChannel, id: string, transport?: DeliveryTransport, simulate = false, simulateFictional = false): Promise<void> {
+  if (!externalChannel(channel) || !isAuthId(id) || (transport !== undefined && typeof transport !== 'function') || typeof simulate !== 'boolean' || (simulate && transport) || typeof simulateFictional !== 'boolean' || (simulateFictional && (channel !== 'EMAIL' || simulate || !transport))) return unavailable();
   if (simulate) {
     // The local inbox is the recipient: validation, reservation and recording
     // are one database transaction, not an external send or retry.
@@ -229,7 +229,15 @@ export async function processExternalDelivery(db: AccountDatabase, channel: Exte
     });
     return;
   }
-  const reserved = await db.$transaction(tx => claim(tx, channel, id, !!transport));
+  const reserved = await db.$transaction(async tx => {
+    const claimed = await claim(tx, channel, id, !!transport);
+    if (claimed && simulateFictional && claimed.row.attempts === 1 && claimed.envelope.to.endsWith('.invalid')) {
+      // Only a fresh fictional address can take the labelled, atomic inbox path.
+      await transition(tx, claimed.row, 'SENT', claimed.row.attempts, `${demoDeliveryPrefix}${id}`);
+      return null;
+    }
+    return claimed;
+  });
   if (!reserved || !transport) return;
   let result: DeliveryOutcome | undefined;
   try { result = await transport(reserved.envelope); }
@@ -239,14 +247,14 @@ export async function processExternalDelivery(db: AccountDatabase, channel: Exte
   await db.$transaction(tx => transition(tx, reserved.row, status, reserved.row.attempts, reference));
 }
 
-export async function runExternalDeliveryJob(db: AccountDatabase, channel: ExternalChannel, name: unknown, data: unknown, transport?: DeliveryTransport, simulate = false): Promise<number> {
-  if (typeof simulate !== 'boolean' || (simulate && transport) || !externalChannel(channel) || name !== channel.toLowerCase() || !data || typeof data !== 'object' || Array.isArray(data)
+export async function runExternalDeliveryJob(db: AccountDatabase, channel: ExternalChannel, name: unknown, data: unknown, transport?: DeliveryTransport, simulate = false, simulateFictional = false): Promise<number> {
+  if (typeof simulate !== 'boolean' || (simulate && transport) || typeof simulateFictional !== 'boolean' || (simulateFictional && (channel !== 'EMAIL' || simulate || !transport)) || !externalChannel(channel) || name !== channel.toLowerCase() || !data || typeof data !== 'object' || Array.isArray(data)
     || Object.keys(data).length !== 1 || !Object.hasOwn(data, 'version') || (data as { version?: unknown }).version !== 1) throw new Error('Invalid external notification job');
   try {
     let cursor: string | null = null, examined = 0;
     for (;;) {
       const rows: string[] = await db.$transaction(tx => deliveryPage(tx, channel, !!transport, cursor));
-      for (const id of rows) await processExternalDelivery(db, channel, id, transport, simulate);
+      for (const id of rows) await processExternalDelivery(db, channel, id, transport, simulate, simulateFictional);
       examined += rows.length;
       if (rows.length < pageSize) return examined;
       cursor = rows[rows.length - 1];

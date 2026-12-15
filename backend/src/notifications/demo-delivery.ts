@@ -6,3 +6,12 @@ export function notificationDemoMode(mode: 'development' | 'production', value: 
   if (enabled && external) throw new Error('Demo and external notification delivery cannot coexist');
   return enabled;
 }
+
+/** Explicit hybrid demo: real approved Brevo email, simulated fictional email
+ * and SMS. Never reinterpret a failed real send as a simulation. */
+export function brevoDemoFallback(mode: 'development' | 'production', value: string | undefined, email: string | undefined, sms: string | undefined, simulate: boolean): boolean {
+  if (value === undefined || value === 'false') return false;
+  if (value !== 'true' || mode !== 'production' || email !== 'brevo' || (sms ?? 'offline') !== 'offline' || simulate)
+    throw new Error('Invalid Brevo demonstration fallback configuration');
+  return true;
+}

@@ -1,5 +1,7 @@
 # Step 8D — Authentication HTTP API
 
+**Phase 5 update:** See [Brevo email integration](brevo-email.md) for the optional hosted fictional-demo configuration. The local defaults below remain unchanged. The explicit Brevo hybrid mode supports real approved email plus labelled fictional email/SMS simulation; it never falls back to simulation after a real send fails.
+
 Scope: all nine mandatory authentication routes from PRD section 7.1, plus the technical CSRF bootstrap and safe verified-hospital list from the approved API contract. No frontend or schema changes. This is the HTTP backend slice, not completion of Phase 1 authentication. Google OAuth/provider delivery, first-password staff activation, authenticated UI integration, resource-level RBAC and administrative operations are still pending.
 
 ## Hosted demonstration delivery (Step 3.7d update)

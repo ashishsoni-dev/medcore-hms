@@ -1,4 +1,3 @@
-import { localDeliveryAvailable } from './local-delivery';
 import {
   Body,
   Controller,
@@ -54,6 +53,7 @@ import {
   isOpaqueSecret,
   isPasswordInput,
   passwordIssue,
+  type ChallengeKind,
 } from './auth-secrets';
 import { OTP_RESEND_SECONDS, OTP_SECONDS } from './auth-config';
 import { RECOVERY_RESPONSE } from './challenge-policy';
@@ -100,14 +100,14 @@ export class AuthController {
     ]);
     return { accessToken: grant.accessToken, expiresIn: 900, user };
   }
-  private ensureDelivery(): void {
-    if (!localDeliveryAvailable(this.runtime.config))
+  private ensureDelivery(purpose: ChallengeKind = 'EMAIL_VERIFICATION', contact?: string): void {
+    if (!this.runtime.delivery.method(purpose, contact))
       throw new AuthHttpError(
         503,
         'ONLINE_SERVICE_REQUIRED',
         'Online verification delivery is not configured.',
       );
-    this.runtime.delivery.ensureAvailable();
+    this.runtime.delivery.ensureAvailable(purpose, contact);
   }
   private async deliver(
     delivery: ChallengeDelivery | null,
@@ -118,6 +118,8 @@ export class AuthController {
         'CHALLENGE_UNAVAILABLE',
         'Verification is unavailable or rate limited. Try again later.',
       );
+    const method = this.runtime.delivery.method(delivery.purpose, delivery.contact);
+    if (!method) throw new AuthHttpError(503, 'ONLINE_SERVICE_REQUIRED', 'Verification delivery is unavailable for this demonstration address.');
     await this.runtime.delivery.send(delivery);
     return {
       challengeId: delivery.challengeId,
@@ -127,7 +129,7 @@ export class AuthController {
         delivery.expiresAt.getTime() -
           (OTP_SECONDS - OTP_RESEND_SECONDS) * 1000,
       ).toISOString(),
-      delivery: 'LOCAL_RESTRICTED',
+      delivery: method,
     };
   }
   @Get('csrf')
@@ -274,8 +276,9 @@ export class AuthController {
   @AuthFlow()
   async register(@Body() body: unknown, @Req() req: AuthRequest) {
     const dto = registerDto(body);
-    if (!registrationInput(dto)) invalidRequest();
-    this.ensureDelivery();
+    const registration = registrationInput(dto);
+    if (!registration) invalidRequest();
+    this.ensureDelivery('EMAIL_VERIFICATION', registration.email);
     const result = await this.runtime.accounts
       .challenges(this.context(req))
       .register(dto);
@@ -309,7 +312,7 @@ export class AuthController {
       dto.email,
       dto.password,
       this.context(req),
-      () => this.ensureDelivery(),
+      () => this.ensureDelivery('EMAIL_VERIFICATION', normalizeEmail(dto.email) ?? undefined),
     );
     if (result.status === 'invalid') unauthorized();
     if (result.status === 'verification')
@@ -365,7 +368,10 @@ export class AuthController {
   @AuthFlow()
   async forgot(@Body() body: unknown, @Req() req: AuthRequest) {
     const dto = forgotDto(body);
-    this.ensureDelivery();
+    this.ensureDelivery('PASSWORD_RESET');
+    const contact = normalizeEmail(dto.email);
+    if (contact && !this.runtime.delivery.method('PASSWORD_RESET', contact))
+      return ok({ accepted: true }, RECOVERY_RESPONSE);
     const result = await this.runtime.accounts
       .challenges(this.context(req))
       .forgotPassword(dto.email);
@@ -459,7 +465,7 @@ export class AuthController {
               'INVALID_PHONE',
               'Use the phone already associated with your account.',
             );
-          this.ensureDelivery();
+          this.ensureDelivery('PHONE_VERIFICATION');
           return {
             kind: 'delivery' as const,
             delivery: await challenges.issueForAuthorizedAccount(
@@ -469,7 +475,7 @@ export class AuthController {
           };
         }
         if (dto.action === 'resend') {
-          this.ensureDelivery();
+          this.ensureDelivery('PHONE_VERIFICATION');
           return {
             kind: 'delivery' as const,
             delivery: await challenges.resend(

@@ -9,6 +9,7 @@ import { type AuthConfig, type AuthMode } from './auth-config';
 import { loadAuthConfig } from './auth-env';
 import { connectAuthRedis, type AuthRedisClient } from './auth-redis';
 import { LocalDelivery } from './local-delivery';
+import { authBrevoMailer, type BrevoMailer } from '../notifications/brevo-email';
 import { SessionService } from './session-service';
 import { hashPassword } from './password';
 import { newOpaqueSecret } from './auth-secrets';
@@ -38,11 +39,12 @@ export class AuthRuntime {
     readonly clinicalKey?: string,
     readonly gateways: GatewayAdapters = Object.freeze({}),
     readonly demoPayments = false,
+    email?: BrevoMailer,
   ) {
     this.sessions = new SessionService(redis, config);
     this.accounts = new AccountAuth(db, this.sessions, config, dummyHash);
     this.csrf = new CsrfPolicy(config);
-    this.delivery = new LocalDelivery(config, redis);
+    this.delivery = new LocalDelivery(config, redis, email);
     this.google = googleConfig
       ? new GoogleFlow(
           redis,
@@ -91,6 +93,7 @@ export function databaseUrl(mode: AuthMode): string {
 }
 export async function createAuthRuntime(mode: AuthMode): Promise<AuthRuntime> {
   const config = loadAuthConfig(mode);
+  const email = authBrevoMailer(mode, process.env);
   const clinicalKey = loadClinicalKey(config);
   const googleConfig = parseGoogleConfig(mode, process.env);
   const gateways = gatewayAdapters(mode, process.env);
@@ -126,6 +129,7 @@ export async function createAuthRuntime(mode: AuthMode): Promise<AuthRuntime> {
       clinicalKey,
       gateways,
       demoPayments,
+      email,
     );
   } catch {
     if (redis?.isOpen) redis.destroy();

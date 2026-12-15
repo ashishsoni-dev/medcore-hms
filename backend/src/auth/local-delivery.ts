@@ -9,6 +9,7 @@ import { isAuthId, type ChallengeKind } from './auth-secrets';
 import { isChallengeSecret } from './challenge-policy';
 import type { ChallengeDelivery } from './account-challenges';
 import { normalizeEmail, normalizePhone } from './account-input';
+import type { BrevoMailer } from '../notifications/brevo-email';
 
 export interface DeliveryRedis {
   get(key: string): Promise<string | null>;
@@ -31,17 +32,28 @@ export class LocalDelivery implements AuthDelivery {
   constructor(
     private readonly config: AuthConfig,
     private readonly redis: DeliveryRedis,
+    private readonly email?: BrevoMailer,
   ) {
+    if (email && config.mode !== 'production') throw new Error('External delivery requires production mode');
     this.key = createHmac('sha256', config.challengeSecret)
       .update('medcore:local-delivery:v1')
       .digest();
   }
-  ensureAvailable(): void {
-    if (!localDeliveryAvailable(this.config))
-      throw new Error('External delivery is not configured');
+  method(purpose: ChallengeKind = 'EMAIL_VERIFICATION', contact?: string): 'LOCAL_RESTRICTED' | 'QUEUED' | null {
+    if (!this.email || purpose === 'PHONE_VERIFICATION')
+      return localDeliveryAvailable(this.config) ? 'LOCAL_RESTRICTED' : null;
+    if (contact === undefined || this.email.allows(contact)) return 'QUEUED';
+    // Reserved fictional accounts never go to a real email provider. A real
+    // unapproved address must never silently fall back to the operator inbox.
+    return localDeliveryAvailable(this.config) && normalizeEmail(contact) === contact && contact.endsWith('.invalid')
+      ? 'LOCAL_RESTRICTED' : null;
+  }
+  ensureAvailable(purpose: ChallengeKind = 'EMAIL_VERIFICATION', contact?: string): void {
+    if (!this.method(purpose, contact)) throw new Error('External delivery is not configured');
   }
   mailbox(purpose: ChallengeKind, contact: string): string {
-    this.ensureAvailable();
+    if (!localDeliveryAvailable(this.config) || this.method(purpose, contact) !== 'LOCAL_RESTRICTED')
+      throw new Error('Local delivery is not configured');
     if (
       ![
         'EMAIL_VERIFICATION',
@@ -59,10 +71,12 @@ export class LocalDelivery implements AuthDelivery {
       .digest('hex')}`;
   }
   async send(e: ChallengeDelivery): Promise<void> {
-    const mailbox = this.mailbox(e.purpose, e.contact);
+    const method = this.method(e.purpose, e.contact);
+    if (!method) throw new Error('Delivery unavailable');
     const expires = e.expiresAt.getTime();
     const ttl = expires - Date.now();
     if (
+      !['EMAIL_VERIFICATION', 'PHONE_VERIFICATION', 'PASSWORD_RESET', 'STAFF_INVITATION'].includes(e.purpose) ||
       !isAuthId(e.challengeId) ||
       !isChallengeSecret(e.purpose, e.secret) ||
       !Number.isSafeInteger(ttl) ||
@@ -70,6 +84,16 @@ export class LocalDelivery implements AuthDelivery {
       ttl > 31 * 60 * 1000
     )
       throw new Error('Invalid delivery');
+    if (method === 'QUEUED') {
+      const verification = e.purpose === 'EMAIL_VERIFICATION';
+      const action = e.purpose === 'STAFF_INVITATION' ? 'Staff activation' : 'Password recovery';
+      const subject = verification ? 'MedCore HMS email verification' : `MedCore HMS ${action}`;
+      const secret = verification ? `Verification code: ${e.secret}` : `${action} token: ${e.challengeId}.${e.secret}`;
+      const text = `MedCore HMS fictional demonstration\n${secret}\nExpires (UTC): ${e.expiresAt.toISOString()}\nUse this only in the MedCore HMS verification or password recovery page. Do not share it. If you did not request this, ignore this email.`;
+      if (!this.email || !await this.email.send(e.contact, subject, text)) throw new Error('Email delivery unavailable');
+      return;
+    }
+    const mailbox = this.mailbox(e.purpose, e.contact);
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', this.key, iv);
     cipher.setAAD(Buffer.from(mailbox));

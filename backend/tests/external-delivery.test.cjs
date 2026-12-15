@@ -124,3 +124,23 @@ test('simulation cannot replay prior external attempts or impersonate provider a
   assert.deepEqual(writes(job),[['PENDING',1,null],['SENT',1,demoDeliveryPrefix+id]]);
   const bad=fixture([]);await assert.rejects(runExternalDeliveryJob(bad.db,'EMAIL','email',{version:1,simulate:true},undefined,true));assert.equal(bad.transactions,0);
 });
+
+
+test('hybrid Brevo demo is explicit and cannot mix with another live SMS provider or global simulation', () => {
+  const { brevoDemoFallback } = require('../dist/notifications/demo-delivery.js');
+  assert.equal(brevoDemoFallback('production',undefined,'brevo','offline',false),false);
+  assert.equal(brevoDemoFallback('production','true','brevo','offline',false),true);
+  for(const args of [['development','true','brevo','offline',false],['production','true','resend','offline',false],['production','true','brevo','twilio',false],['production','true','brevo','offline',true],['production','yes','brevo','offline',false]]) assert.throws(()=>brevoDemoFallback(...args));
+});
+test('hybrid notification delivery labels fresh fictional emails atomically and never substitutes simulation for real provider failure',async()=>{
+  const fictional={...email,address:'demo@example.invalid'};
+  const f=fixture([[row],[source],[recipient],[fictional]]);
+  await processExternalDelivery(f.db,'EMAIL',id,async()=>assert.fail('fictional contact must not send'),false,true);
+  assert.equal(f.transactions,1);assert.deepEqual(writes(f),[['PENDING',1,null],['SENT',1,demoDeliveryPrefix+id]]);
+  const g=fixture(ready());await processExternalDelivery(g.db,'EMAIL',id,async()=>({status:'rejected'}),false,true);
+  assert.deepEqual(writes(g),[['PENDING',1,null],['FAILED',1,null]]);
+  const h=fixture([[{...row,status:'UNAVAILABLE',attempts:1}],[source],[recipient],[fictional]]);
+  await processExternalDelivery(h.db,'EMAIL',id,async()=>({status:'rejected'}),false,true);
+  assert.deepEqual(writes(h),[['PENDING',2,null],['FAILED',2,null]]);
+  const bad=fixture([]);await assert.rejects(processExternalDelivery(bad.db,'SMS',id,send,false,true));assert.equal(bad.transactions,0);
+});

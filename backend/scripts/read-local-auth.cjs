@@ -2,6 +2,7 @@
 const { loadAuthConfig } = require('../dist/auth/auth-env.js');
 const { connectAuthRedis } = require('../dist/auth/auth-redis.js');
 const { LocalDelivery, localDeliveryAvailable } = require('../dist/auth/local-delivery.js');
+const { authBrevoMailer } = require('../dist/notifications/brevo-email.js');
 const {
   normalizeEmail,
   normalizePhone,
@@ -29,7 +30,7 @@ async function main() {
   if (!localDeliveryAvailable(config)) throw new Error('Demonstration inbox disabled');
   const redis = await connectAuthRedis(config);
   try {
-    const delivery = await new LocalDelivery(config, redis).read(
+    const delivery = await new LocalDelivery(config, redis, authBrevoMailer(mode, process.env)).read(
       purpose,
       contact,
     );

@@ -538,7 +538,7 @@ export function StaffDirectory({
         setFilter('');
         setQuery({ page: 1, search: '', role: '' });
         setMessage(
-          'Staff created. Activation token delivered to the private local inbox.',
+          'Staff created. Activation token issued through the configured delivery channel.',
         );
       }
       setEditor(null);
@@ -574,7 +574,7 @@ export function StaffDirectory({
         active
           ? next.active
             ? 'Staff enabled. Old sessions remain revoked.'
-            : 'New activation invitation delivered to the private local inbox.'
+            : 'New activation invitation issued through the configured delivery channel.'
           : row.active
             ? 'Staff disabled. Existing sessions revoked.'
             : 'Activation invitation cancelled.',
