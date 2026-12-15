@@ -132,6 +132,8 @@ backend/src/hospitals/hospitals.controller.ts
 backend/src/hospitals/subscription-policy.ts
 backend/src/hospitals/subscription-service.ts
 backend/src/hospitals/subscriptions.controller.ts
+backend/src/hosted-main.ts
+backend/src/hosted-runtime-policy.ts
 backend/src/laboratory/attachment-service.ts
 backend/src/laboratory/catalogue-policy.ts
 backend/src/laboratory/catalogue-service.ts
@@ -264,6 +266,7 @@ backend/tests/hospital-dto.test.cjs
 backend/tests/hospital-http-check.cjs
 backend/tests/hospital-policy.test.cjs
 backend/tests/hosted-demo-seed.test.cjs
+backend/tests/hosted-runtime-policy.test.cjs
 backend/tests/insurance-documents-reconciliation.test.cjs
 backend/tests/insurance-http-scenario.cjs
 backend/tests/insurance.test.cjs
@@ -351,6 +354,7 @@ docs/global-search.md
 docs/google-oauth.md
 docs/hospital-administrators.md
 docs/hospital-onboarding.md
+docs/hosted-render.md
 docs/laboratory-pharmacy-layouts.md
 docs/medical-records.md
 docs/notification-layouts.md
@@ -570,8 +574,12 @@ infra/chromium-launcher.sh
 infra/chromium-seccomp.json
 infra/compose.offline.yaml
 infra/compose.yaml
+infra/hosted-build.cjs
+infra/hosted-config.cjs
 infra/hosted-gateway.cjs
 infra/hosted-gateway.test.cjs
+infra/hosted-start.cjs
+infra/hosted-start.test.cjs
 infra/offline-image-smoke.cjs
 infra/offline-nginx.conf
 infra/offline.Dockerfile
