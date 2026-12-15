@@ -11,6 +11,7 @@ backend/nest-cli.json
 backend/package.json
 backend/prisma.config.ts
 backend/prisma/demo-foundation.cjs
+backend/prisma/demo-hosted.cjs
 backend/prisma/demo-local-files.cjs
 backend/prisma/local-config.cjs
 backend/prisma/local-db.cjs
@@ -262,6 +263,7 @@ backend/tests/hospital-admin.test.cjs
 backend/tests/hospital-dto.test.cjs
 backend/tests/hospital-http-check.cjs
 backend/tests/hospital-policy.test.cjs
+backend/tests/hosted-demo-seed.test.cjs
 backend/tests/insurance-documents-reconciliation.test.cjs
 backend/tests/insurance-http-scenario.cjs
 backend/tests/insurance.test.cjs

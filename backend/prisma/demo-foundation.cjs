@@ -287,10 +287,10 @@ async function seedDemoFoundation(client, database, plan, credentials, clinicalK
   assert.match(database, /^medcore_test_seed_[0-9a-f]{24}$/);
   return insertDemoRows(client, database, plan, credentials, clinicalKey, storage, hooks);
 }
-async function insertDemoRows(client, database, plan, credentials, clinicalKey, storage, hooks) {
+async function insertDemoRows(client, database, plan, credentials, clinicalKey, storage, hooks, expectedUser = 'medcore') {
   if (typeof clinicalKey !== 'string' || !/^[0-9a-f]{64}$/.test(clinicalKey) || new Set(clinicalKey.match(/../g)).size < 8) throw new Error('Independent clinical key required.');
   const { rows: [scope] } = await client.query('SELECT current_database() AS db,current_user AS username');
-  assert.deepEqual(scope, { db: database, username: 'medcore' });
+  assert.deepEqual(scope, { db: database, username: expectedUser });
   assert.ok(storage && typeof storage.write === 'function', 'Private attachment storage required');
   const hashes = new Map(credentials.map(c => [c.id, c.hash]));
   assert.equal(hashes.size, plan.accounts.length);
@@ -299,6 +299,7 @@ async function insertDemoRows(client, database, plan, credentials, clinicalKey, 
   let commitAttempted = false;
   try {
     await client.query('SELECT pg_advisory_xact_lock(73410692341001::bigint)');
+    if (hooks?.beforeInsert) await hooks.beforeInsert();
     const collision = await client.query('SELECT 1 FROM "Hospital" WHERE "id"=ANY($1::uuid[]) OR "name"=ANY($2::text[]) UNION ALL SELECT 1 FROM "User" WHERE "id"=ANY($3::uuid[]) OR "email"=ANY($4::text[])', [plan.tables.Hospital.map(h => h.id), plan.tables.Hospital.map(h => h.name), plan.accounts.map(a => a.id), plan.accounts.map(a => a.email)]);
     if (collision.rowCount) throw Object.assign(new Error('Demo foundation already exists or reserved identities conflict; no changes made.'), { code: 'DEMO_SEED_CONFLICT' });
     for (const role of ROLES) await client.query('INSERT INTO "Role" ("code","name") VALUES ($1,$2) ON CONFLICT ("code") DO NOTHING', [role, role.toLowerCase().split('_').map(word => word[0].toUpperCase() + word.slice(1)).join(' ')]);
@@ -560,7 +561,13 @@ async function runOfflineDemo(mode) {
     console.log('PASS offline demo transaction committed; encrypted credentials and private signature files saved.');
   });
 }
-if (require.main === module && process.argv.length === 3 && ['--offline-plan','--apply-offline-container','--verify-offline-container'].includes(process.argv[2])) {
+if (require.main === module && process.argv.length === 3 && process.argv[2] === '--apply-hosted-fictional-demo') {
+  require('./demo-hosted.cjs').runHostedDemo({ ROLES, TABLES, buildDemoPlan, demoSignatureBytes, insertDemoRows }).catch(error => {
+    const known = new Set(['DEMO_SEED_CONFLICT','DEMO_OUTCOME_UNCERTAIN','DEMO_FILE_CLEANUP_FAILED','DEMO_CLOUD_NOT_EMPTY','DEMO_CLOUD_VERIFY_FAILED','23503','23505','23514','42501']);
+    console.error('HOSTED DEMO STOPPED: ' + (known.has(error?.code) ? error.code : 'PREFLIGHT_OR_SEED_FAILURE') + '. No secrets logged. Inspect database and storage before retrying.');
+    process.exitCode = 1;
+  });
+} else if (require.main === module && process.argv.length === 3 && ['--offline-plan','--apply-offline-container','--verify-offline-container'].includes(process.argv[2])) {
   runOfflineDemo(process.argv[2]).catch(error => {
     const known = new Set(['DEMO_SEED_CONFLICT','DEMO_CREDENTIAL_FILE_EXISTS','DEMO_ATTACHMENT_EXISTS','DEMO_DIRECTORY_REFUSED','DEMO_OUTCOME_UNCERTAIN','DEMO_FILE_CLEANUP_FAILED','23503','23505','23514','42501']);
     console.error('OFFLINE DEMO STOPPED: ' + (known.has(error?.code) ? error.code : 'PREFLIGHT_OR_SEED_FAILURE') + '. No credentials logged; preserve state and inspect before retrying.');
