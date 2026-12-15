@@ -1,0 +1,327 @@
+/* Shared clinical styling is reused; these additions cover encounter context and bed cards. */
+.care-content {
+  min-width: 0;
+}
+.care-workspace-stack,
+.care-workspace-split {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+  min-width: 0;
+}
+.care-workspace-split {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.care-record-context {
+  display: grid;
+  gap: 18px;
+}
+.care-record-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.care-record-picker > div {
+  flex: 1 1 270px;
+  min-width: 0;
+  max-width: 680px;
+}
+.care-identity-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  background: linear-gradient(110deg, #f3fbfa, #e6f6f3);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+.care-person {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 200px;
+}
+.care-person-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: #d5f1ec;
+  border-radius: 14px;
+  color: var(--color-primary);
+}
+.care-person h2 {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.care-person p,
+.care-identity-band dt {
+  font-size: 12px;
+  color: var(--color-muted-foreground);
+  margin-top: 4px;
+}
+.care-identity-band dl {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 2 1 320px;
+  gap: 16px 24px;
+}
+.care-identity-band dd {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.care-context-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.care-vital-panel {
+  padding: 18px;
+}
+.care-vital-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.care-vital-head > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.care-vital-head svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary);
+}
+.care-vital-head h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.care-vital-head small {
+  font-size: 11px;
+  color: var(--color-muted-foreground);
+}
+.care-vitals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 117px), 1fr));
+  gap: 8px;
+}
+.care-vitals > div {
+  min-width: 0;
+  padding: 11px;
+  background: #f6fbfa;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+.care-vitals dt {
+  font-size: 11px;
+  color: var(--color-muted-foreground);
+}
+.care-vitals dd {
+  font-size: 16px;
+  font-weight: 750;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.care-toolbar,
+.care-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.care-toolbar:not(:empty) {
+  margin-bottom: 16px;
+}
+.care-table table {
+  min-width: 680px;
+}
+.care-bed-groups {
+  display: grid;
+  gap: 13px;
+}
+.care-room {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #f7fbfa;
+}
+.care-room h3 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.care-beds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+.care-bed {
+  min-width: 0;
+  border: 1px solid #d7e6e7;
+  border-radius: 12px;
+  background: #fff;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.care-bed-occupied {
+  background: #eaf5fa;
+  border-color: #d1e7ee;
+}
+.care-bed-available {
+  background: #edf9f1;
+  border-color: #cfe9d7;
+}
+.care-bed-unavailable {
+  background: #f1f5f6;
+}
+.care-bed-selected {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+.care-bed-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+.care-bed-head > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.care-bed-head svg {
+  width: 19px;
+  height: 19px;
+  color: var(--color-primary);
+}
+.care-bed-head strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+.care-bed p {
+  font-size: 13px;
+  color: var(--color-muted-foreground);
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.care-bed a {
+  align-self: flex-end;
+}
+.care-selected {
+  min-width: 0;
+}
+.care-workspace-split .care-selected .cl-details {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.care-details dd {
+  white-space: pre-wrap;
+}
+.care-dialog-target {
+  padding: 10px 12px;
+  margin-top: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.care-preview-note,
+.care-feedback {
+  margin-top: 12px;
+  padding: 12px;
+  background: #edf9f5;
+  color: var(--color-secondary-foreground);
+  border: 1px solid #cce9e2;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.care-feedback-error {
+  color: var(--color-danger);
+  background: var(--color-danger-surface);
+  border-color: #f2ccd4;
+}
+.care-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.care-full-field {
+  grid-column: 1 / -1;
+}
+@media (max-width: 1250px) {
+  .care-workspace-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .care-workspace-split .care-selected {
+    grid-row: 1;
+  }
+}
+@media (max-width: 850px) {
+  .care-vitals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .care-vital-panel {
+    padding: 14px;
+  }
+  .care-identity-band {
+    padding: 14px;
+    gap: 14px;
+  }
+  .care-person h2 {
+    font-size: 18px;
+  }
+  .care-vitals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .care-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .care-record-picker > div {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .care-record-picker > button,
+  .care-record-picker > a,
+  .care-toolbar > button,
+  .care-actions > button,
+  .care-actions > a {
+    flex: 1 1 100%;
+  }
+  .care-room {
+    padding: 11px;
+  }
+  .care-bed a {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .care-vitals dd {
+    font-size: 14px;
+  }
+  .care-vital-head small {
+    width: 100%;
+  }
+}

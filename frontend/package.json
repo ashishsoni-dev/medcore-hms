@@ -1,0 +1,50 @@
+{
+  "name": "@medcore/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3000",
+    "lint": "eslint app components constants lib tests --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test:ui": "node --experimental-strip-types --test tests/navigation.test.mjs tests/auth-preview.test.mjs tests/dashboard-preview.test.mjs tests/admin-preview.test.mjs tests/clinical-preview.test.mjs tests/care-preview.test.mjs tests/service-preview.test.mjs tests/billing-preview.test.mjs tests/analytics-preview.test.mjs tests/portal-preview.test.mjs tests/notification-preview.test.mjs tests/auth-client.test.mjs tests/navigation-performance.test.mjs tests/notification-live.test.mjs tests/portal-live.test.mjs tests/auth-validation.test.mjs tests/clinical-validation.test.mjs tests/xss-boundary.test.mjs tests/operations-validation.test.mjs tests/administration-validation.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.x",
+    "@medcore/types": "workspace:*",
+    "@radix-ui/react-alert-dialog": "1.x",
+    "@radix-ui/react-dialog": "1.x",
+    "@radix-ui/react-slot": "1.x",
+    "class-variance-authority": "0.7.x",
+    "clsx": "2.x",
+    "lucide-react": "^0.468.0",
+    "next": "15.x",
+    "react": "19.x",
+    "react-dom": "19.x",
+    "react-is": "19.x",
+    "recharts": "3.x",
+    "socket.io-client": "4.8.4",
+    "sonner": "2.x",
+    "tailwind-merge": "3.x",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "3.x",
+    "@playwright/test": "1",
+    "@tailwindcss/postcss": "4.x",
+    "@testing-library/dom": "10",
+    "@testing-library/react": "16",
+    "@types/node": "24.x",
+    "@types/react": "19.x",
+    "@types/react-dom": "19.x",
+    "eslint": "9.x",
+    "eslint-config-next": "15.x",
+    "jsdom": "29.1.1",
+    "postcss": "8.5.34",
+    "tailwindcss": "4.x",
+    "typescript": "5.x",
+    "vite": "8",
+    "vitest": "5"
+  }
+}

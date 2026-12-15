@@ -1,0 +1,237 @@
+# Only the gateway publishes ports. Shared network namespace preserves the existing
+# strict development-mode loopback checks without weakening application auth.
+# Use scripts/start-offline-stack.ps1, not the original infra/compose.yaml.
+x-runtime: &runtime
+  image: medcore-hms-backend:offline-v1
+  pull_policy: never
+  network_mode: service:gateway
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment:
+    NODE_ENV: development
+    PAYMENT_STRIPE_MODE: offline
+    PAYMENT_RAZORPAY_MODE: offline
+    PAYMENT_DEMO_MODE: 'true'
+    NOTIFICATION_EMAIL_PROVIDER: offline
+    NOTIFICATION_SMS_PROVIDER: offline
+    NOTIFICATION_DEMO_MODE: 'true'
+  depends_on:
+    gateway: { condition: service_started }
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  volumes: &runtime-volumes
+    - type: bind
+      source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/app.env
+      target: /opt/medcore/backend/.env
+      read_only: true
+      bind: { create_host_path: false }
+    - type: bind
+      source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/auth.env
+      target: /opt/medcore/backend/.env.auth
+      read_only: true
+      bind: { create_host_path: false }
+    - type: bind
+      source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/clinical.env
+      target: /opt/medcore/backend/.env.clinical
+      read_only: true
+      bind: { create_host_path: false }
+    - type: bind
+      source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/runtime-infra.env
+      target: /opt/medcore/infra/.env
+      read_only: true
+      bind: { create_host_path: false }
+services:
+  gateway:
+    image: nginx:stable-alpine
+    pull_policy: never
+    user: '101:101'
+    entrypoint: [nginx, -c, /etc/nginx/medcore.conf, -g, 'daemon off;']
+    command: []
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - '127.0.0.1:3000:8080'
+      - '127.0.0.1:3001:8081'
+    volumes:
+      - type: bind
+        source: ${MEDCORE_OFFLINE_ROOT:?Project root required}/infra/offline-nginx.conf
+        target: /etc/nginx/medcore.conf
+        read_only: true
+        bind: { create_host_path: false }
+  postgres:
+    image: postgres:16-alpine
+    pull_policy: never
+    network_mode: service:gateway
+    depends_on:
+      gateway: { condition: service_started }
+    env_file: ['${MEDCORE_OFFLINE_STATE:?Offline state required}/postgres.env']
+    command: [postgres, -c, 'listen_addresses=127.0.0.1']
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U medcore -d medcore -v ON_ERROR_STOP=1 -tAc "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+  redis:
+    image: redis:7-alpine
+    pull_policy: never
+    network_mode: service:gateway
+    depends_on:
+      gateway: { condition: service_started }
+    env_file: ['${MEDCORE_OFFLINE_STATE:?Offline state required}/redis.env']
+    command: [redis-server, /etc/medcore-redis.conf]
+    volumes:
+      - redis_data:/data
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/redis.conf
+        target: /etc/medcore-redis.conf
+        read_only: true
+        bind: { create_host_path: false }
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(redis-cli -h 127.0.0.1 ping)" = PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  setup:
+    <<: *runtime
+    profiles: [maintenance]
+    # Owner credentials are mounted only for this explicitly invoked migration service.
+    volumes:
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/owner.env
+        target: /opt/medcore/backend/.env
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/owner-infra.env
+        target: /opt/medcore/infra/.env
+        read_only: true
+        bind: { create_host_path: false }
+    entrypoint: [/bin/sh, -ec]
+    command: ['pnpm exec prisma migrate deploy && node prisma/runtime-role.cjs && pnpm exec prisma migrate status']
+  demo:
+    <<: *runtime
+    profiles: [maintenance]
+    # Explicit one-shot seed/verification; owner and clinical credentials never
+    # enter the frontend, gateway, or a published maintenance endpoint.
+    environment:
+      NODE_ENV: development
+      MEDCORE_OFFLINE_PROJECT: ${MEDCORE_OFFLINE_PROJECT:?Offline project required}
+      MEDCORE_OFFLINE_SEED: 'true'
+      MEDCORE_ATTACHMENT_DIR: /var/lib/medcore/attachments
+    volumes:
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/owner.env
+        target: /opt/medcore/backend/.env
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/owner-infra.env
+        target: /opt/medcore/infra/.env
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/auth.env
+        target: /opt/medcore/backend/.env.auth
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/clinical.env
+        target: /opt/medcore/backend/.env.clinical
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_ROOT:?Project root required}/backend/prisma/demo-foundation.cjs
+        target: /opt/medcore/backend/prisma/demo-foundation.cjs
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/demo-credentials
+        target: /var/lib/medcore/demo-credentials
+        bind: { create_host_path: false }
+      - attachments:/var/lib/medcore/attachments
+    entrypoint: [node, prisma/demo-foundation.cjs]
+    command: ['--offline-plan']
+  api:
+    <<: *runtime
+    # Use the exact profile tested on Windows in Step 4.6b, not seccomp=unconfined.
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=${MEDCORE_OFFLINE_ROOT:?Project root required}/infra/chromium-seccomp.json
+    shm_size: 256m
+    environment:
+      NODE_ENV: development
+      MEDCORE_CHROME_PATH: /tmp/medcore-chromium
+      MEDCORE_ATTACHMENT_DIR: /var/lib/medcore/attachments
+      PAYMENT_STRIPE_MODE: offline
+      PAYMENT_RAZORPAY_MODE: offline
+      PAYMENT_DEMO_MODE: 'true'
+      NOTIFICATION_EMAIL_PROVIDER: offline
+      NOTIFICATION_SMS_PROVIDER: offline
+      NOTIFICATION_DEMO_MODE: 'true'
+    volumes:
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/app.env
+        target: /opt/medcore/backend/.env
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/auth.env
+        target: /opt/medcore/backend/.env.auth
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/clinical.env
+        target: /opt/medcore/backend/.env.clinical
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_STATE:?Offline state required}/runtime-infra.env
+        target: /opt/medcore/infra/.env
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MEDCORE_OFFLINE_ROOT:?Project root required}/infra/chromium-launcher.sh
+        target: /opt/medcore/infra/chromium-launcher.sh
+        read_only: true
+        bind: { create_host_path: false }
+      - attachments:/var/lib/medcore/attachments
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - >-
+        tr -d '\r' < /opt/medcore/infra/chromium-launcher.sh > /tmp/medcore-chromium
+        && chmod 700 /tmp/medcore-chromium
+        && test -w /var/lib/medcore/attachments
+        && exec node dist/main.js
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/health',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  frontend:
+    image: medcore-hms-frontend:offline-v1
+    pull_policy: never
+    network_mode: service:gateway
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      gateway: { condition: service_started }
+      api: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  scheduler:
+    <<: *runtime
+    command: [node, dist/notifications/worker-main.js]
+  delivery:
+    <<: *runtime
+    command: [node, dist/notifications/delivery-main.js]
+volumes:
+  postgres_data:
+  redis_data:
+  attachments:

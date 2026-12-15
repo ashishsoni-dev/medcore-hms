@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+/* One root stylesheet: scoped page styles must not arrive after route content. */
+@import './homepage.css';
+@import './(auth)/auth.css';
+@import './(dashboard)/clinical.css';
+@import './(dashboard)/services.css';
+@import './(dashboard)/care.css';
+@import './(dashboard)/billing.css';
+@import './(dashboard)/analytics.css';
+@import './(dashboard)/portal.css';
+@import './(dashboard)/administration.css';
+@import './(dashboard)/dashboard/dashboard.css';
+
+/* Teal Mint design tokens; component styling stays in Tailwind utilities. */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-background: #eef8f9;
+  --color-foreground: #102b36;
+  --color-card: #ffffff;
+  --color-card-foreground: #102b36;
+  --color-primary: #007e78;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #dcf6f0;
+  --color-secondary-foreground: #075d59;
+  --color-accent: #d3f3f0;
+  --color-accent-foreground: #075d59;
+  --color-muted: #eaf2f4;
+  --color-muted-foreground: #48616d;
+  --color-border: #d6e6e9;
+  --color-input: #b9cdd1;
+  --color-ring: #007e78;
+  --color-destructive: #b4233d;
+  --color-destructive-foreground: #ffffff;
+  --color-sidebar: #07565a;
+  --color-sidebar-foreground: #f0fbfa;
+  --color-success: #166534;
+  --color-success-surface: #dcfce7;
+  --color-warning: #854d0e;
+  --color-warning-surface: #fef3c7;
+  --color-info: #155e75;
+  --color-info-surface: #e0f2fe;
+  --color-danger: #9f1239;
+  --color-danger-surface: #ffe4e6;
+  --shadow-panel: 0 3px 16px rgb(16 43 54 / 0.06);
+}
+
+/* Preserve the mounted workspace and scroll geometry, including Radix portals,
+   while preventing interaction with unverified content on tab return. */
+#medcore-session-veil {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  place-items: center;
+  padding: 1rem;
+  background: var(--color-background);
+  pointer-events: auto;
+}
+:root[data-medcore-session-check] #medcore-session-veil {
+  display: grid !important;
+}
+:root[data-medcore-session-check] body > :not(#medcore-session-veil) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+:root[data-medcore-session-check] body > :not(#medcore-session-veil) * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Immediate, non-blocking feedback while Next resolves an uncached link. */
+body:has([data-medcore-navigation-pending])::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-primary);
+  z-index: 60;
+  pointer-events: none;
+}

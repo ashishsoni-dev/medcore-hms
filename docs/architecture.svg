@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="760" viewBox="0 0 1300 760">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52777a"/></marker></defs>
+<rect width="1300" height="760" rx="18" fill="#f5fbfa"/>
+<text x="32" y="38" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#153e3b">MedCore HMS | System architecture</text>
+<text x="32" y="63" font-family="Arial,sans-serif" font-size="14" fill="#526667">Phase 1 design specification · Local core + planned production and module integrations</text>
+<polyline points="244,176 298,176" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="250.5" y="148" width="41.0" height="18" rx="3" fill="#f5fbfa"/>
+<text x="271" y="161" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">HTTPS</text>
+<polyline points="408,234 408,335" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="418.5" y="267" width="41.0" height="18" rx="3" fill="#f5fbfa"/>
+<text x="439" y="280" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">Pages</text>
+<polyline points="518,176 616,176" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="534.1" y="147" width="65.80000000000001" height="18" rx="3" fill="#f5fbfa"/>
+<text x="567" y="160" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">/api + WS</text>
+<polyline points="518,400 565,400 565,250 616,250" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="547.6" y="409" width="34.8" height="18" rx="3" fill="#f5fbfa"/>
+<text x="565" y="422" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">REST</text>
+<polyline points="884,143 947,143 947,132 1014,132" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="926.4" y="98" width="47.2" height="18" rx="3" fill="#f5fbfa"/>
+<text x="950" y="111" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">Prisma</text>
+<polyline points="884,250 955,250 955,286 1014,286" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="893.4" y="217" width="109.2" height="18" rx="3" fill="#f5fbfa"/>
+<text x="948" y="230" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">Sessions / cache</text>
+<polyline points="884,270 922,270 922,443 1014,443" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="947.5" y="414" width="41.0" height="18" rx="3" fill="#f5fbfa"/>
+<text x="968" y="427" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">Files</text>
+<polyline points="750,288 750,435" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="754.7" y="339" width="90.60000000000001" height="18" rx="3" fill="#f5fbfa"/>
+<text x="800" y="352" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">Jobs / events</text>
+<polyline points="884,477 974,477 974,321 1014,321" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="953.5" y="349" width="41.0" height="18" rx="3" fill="#f5fbfa"/>
+<text x="974" y="362" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">Queue</text>
+<polyline points="750,549 750,637" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="756.2" y="580" width="59.6" height="18" rx="3" fill="#f5fbfa"/>
+<text x="786" y="593" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">Delivery</text>
+<polyline points="636,288 598,288 598,678 616,678" fill="none" stroke="#52777a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="525.6" y="595" width="96.8" height="18" rx="3" fill="#f5fbfa"/>
+<text x="574" y="608" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#375557">Provider calls</text>
+<rect x="32" y="118" width="212" height="116" rx="13" fill="#e4f4ef" stroke="#27877c" stroke-width="1.6"/>
+<text x="138.0" y="147" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#153e3b">Browser / PWA</text>
+<text x="138.0" y="172" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Public + auth pages</text>
+<text x="138.0" y="192" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Protected role-specific UI</text>
+<rect x="298" y="118" width="220" height="116" rx="13" fill="#ffffff" stroke="#9db5b1" stroke-width="1.6"/>
+<text x="408.0" y="147" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#153e3b">Nginx (production)</text>
+<text x="408.0" y="172" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">HTTPS / SSL</text>
+<text x="408.0" y="192" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Path-based routing</text>
+<rect x="298" y="335" width="220" height="130" rx="13" fill="#e4f4ef" stroke="#27877c" stroke-width="1.6"/>
+<text x="408.0" y="364" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#153e3b">Next.js 15 + React 19</text>
+<text x="408.0" y="389" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">App Router</text>
+<text x="408.0" y="409" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Shared Teal Mint shell</text>
+<text x="408.0" y="429" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Typed REST client</text>
+<rect x="616" y="118" width="268" height="170" rx="13" fill="#e4f4ef" stroke="#27877c" stroke-width="1.6"/>
+<text x="750.0" y="147" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#153e3b">NestJS API</text>
+<text x="750.0" y="172" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">REST + Socket.IO</text>
+<text x="750.0" y="192" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Auth / RBAC / tenant guards</text>
+<text x="750.0" y="212" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Validated DTOs and services</text>
+<text x="750.0" y="232" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Prisma + audit logging</text>
+<rect x="1014" y="78" width="250" height="108" rx="13" fill="#ffffff" stroke="#9db5b1" stroke-width="1.6"/>
+<text x="1139.0" y="107" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#153e3b">PostgreSQL 16</text>
+<text x="1139.0" y="132" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Tenant-scoped records</text>
+<text x="1139.0" y="152" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Transactions / encrypted fields</text>
+<rect x="1014" y="234" width="250" height="108" rx="13" fill="#ffffff" stroke="#9db5b1" stroke-width="1.6"/>
+<text x="1139.0" y="263" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#153e3b">Redis 7</text>
+<text x="1139.0" y="288" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Sessions / rate limits</text>
+<text x="1139.0" y="308" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Cache / BullMQ queues</text>
+<rect x="1014" y="390" width="250" height="108" rx="13" fill="#ffffff" stroke="#9db5b1" stroke-width="1.6"/>
+<text x="1139.0" y="419" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#153e3b">Private local storage</text>
+<text x="1139.0" y="444" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Authorized file access</text>
+<text x="1139.0" y="464" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Reports / attachments</text>
+<rect x="616" y="435" width="268" height="114" rx="13" fill="#ffffff" stroke="#9db5b1" stroke-width="1.6"/>
+<text x="750.0" y="464" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#153e3b">BullMQ workers</text>
+<text x="750.0" y="489" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Scheduled reminders / PDFs</text>
+<text x="750.0" y="509" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Notifications / safe retries</text>
+<rect x="616" y="637" width="648" height="84" rx="13" fill="#ffffff" stroke="#9db5b1" stroke-width="1.6"/>
+<text x="940.0" y="666" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#153e3b">External adapters (configured later)</text>
+<text x="940.0" y="691" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344e50">Resend · Twilio · Stripe/Razorpay test · Cloudinary · Google OAuth · Sentry</text>
+<text x="32" y="698" font-family="Arial,sans-serif" font-size="13" fill="#526667">Local: browser → Next.js :3000; REST → NestJS :3001.</text>
+<text x="32" y="718" font-family="Arial,sans-serif" font-size="13" fill="#526667">Database and cache bind to loopback. Nginx and adapters are planned.</text>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "tsConfigPath": "tsconfig.json",
+    "assets": [
+      {
+        "include": "documents/puppeteer-loader.cjs",
+        "watchAssets": true
+      }
+    ]
+  }
+}

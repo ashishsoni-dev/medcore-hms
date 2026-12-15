@@ -1,0 +1,33 @@
+{
+  "name": "medcore-hms",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": "24.x",
+    "pnpm": "9.15.9"
+  },
+  "scripts": {
+    "dev:frontend": "pnpm --filter @medcore/frontend dev",
+    "dev:backend": "pnpm --filter @medcore/backend dev",
+    "lint": "pnpm --filter @medcore/frontend lint && pnpm --filter @medcore/backend lint",
+    "typecheck": "pnpm -r run typecheck",
+    "build": "pnpm --filter @medcore/backend build && pnpm --filter @medcore/frontend build",
+    "format:check": "prettier --check package.json pnpm-workspace.yaml tsconfig.base.json .prettierrc.json README.md \"frontend/**/*.{json,mjs,ts,tsx}\" \"backend/**/*.{json,mjs,ts}\" \"packages/types/**/*.{json,ts}\""
+  },
+  "devDependencies": {
+    "prettier": "3.x"
+  },
+  "pnpm": {
+    "overrides": {
+      "next@15.5.29>postcss": "8.5.34",
+      "@prisma/config@7.10.1>effect": "3.22.1",
+      "@nestjs/cli@11.0.24>glob": "14.0.6",
+      "glob@14.0.6>minimatch": "11.0.10",
+      "chromium-bidi@157.0.8090-0>zod": "4.6.6",
+      "glob@10.5.0": "14.0.6",
+      "glob@13.0.7": "14.0.6",
+      "minimatch@10.2.6": "11.0.10"
+    }
+  }
+}

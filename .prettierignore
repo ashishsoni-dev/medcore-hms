@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+next-env.d.ts
+pnpm-lock.yaml
+
+backend/src/generated/prisma/

@@ -1,0 +1,25 @@
+# Clinical scheduling layouts (Phase 1, Step 7D.2)
+
+## Scope
+
+Roadmap pages 08–10, approved reference screens 17–19. Retain the shared dark teal sidebar, typography, cards, buttons, dialogs, status badges and responsive navigation. No live clinical APIs, data writes, notifications or external services are implemented. All sample records are fictional and separate from PostgreSQL seeds.
+
+| Route           | Preview roles                               | Views                                                                                                                         |
+| --------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `/availability` | Hospital Admin, Doctor                      | Weekly calendar, recurring windows, date exceptions, generated time slots                                                     |
+| `/patients`     | Receptionist, Hospital Admin, Doctor, Nurse | Patient directory, details, role-appropriate demographic actions, assigned clinical encounter history, medical-summary layout |
+| `/appointments` | Receptionist, Hospital Admin, Doctor        | Appointment list, weekly calendar, details, history, normal/emergency booking, permitted lifecycle actions                    |
+
+Preview routes return not-found for invalid role selections and redirect to `/login` outside development. Role projections and action availability follow the existing API/RBAC contract, but are not authentication or backend authorization. Patients access their own data through the future portal. Receptionist/patient booking uses shared bookable availability rather than administrative schedule editing. Hospital Admin sees administrative projections only; clinical details remain assigned to Doctor/Nurse. The real API must enforce the role, tenant, assignment, field and ownership checks.
+
+## Shared fixture consistency
+
+`frontend/constants/clinical-preview.ts` is the canonical preview dataset for these modules: City Care Hospital; 9 December 2026, 10:15 IST; 2 doctors, 8 fictional patients, 19 appointments (9 on the snapshot day). Calendar previews cover 5–27 December. Recurring windows generate slots; date exceptions block them; occupying appointments mark booked slots; elapsed slots cannot be selected for a new booking. The emergency example is outside the normal working window and keeps a separate priority flag. Cancelled and no-show appointments do not reserve a slot. Appointment and patient identity, doctor assignments, appointment lifecycle histories, ages, statuses, date/filter results and metrics are derived from or cross-checked against these fixtures. Dashboard appointment tables and relevant metrics are reconciled, as are administration doctor and staff references. Step 7D.3 also reconciles ward occupancy, care history and prescription data using the same encounters. Laboratory, pharmacy inventory, billing and remaining unrelated aggregates remain illustrative until their layout batches.
+
+Preview forms never save or submit anything to the server. Normal booking and rescheduling review available fixture slots; emergency booking review checks the selected doctor's and patient's occupied time windows; recurring window/exception review checks basic time ordering and overlaps. Any production mutation, transaction, concurrency protection, real appointment status transition, authorization, encryption, soft deletion or reminder must use the corresponding Phase 2/3 backend workflow. The EMR link now opens authorized fictional encounter previews; patient profiles do not contain unrestricted medical details. The production medical-summary and invoice navigation remain pending the corresponding integrations.
+
+## Verification
+
+Run the existing formatting, typecheck, lint and build commands, and `pnpm.cmd --filter @medcore/frontend run test:ui`. The clinical tests cover route gates, identities/administration alignment, lifecycle and reference integrity, slot conflicts, all tab/role projections, filters, pagination, profile selection, booking options and related dashboard totals. Confirm the three pages and their tabs in development, with the existing role selector on `/dashboard`. Check the normal and emergency booking review forms, role-specific actions, time-window review, selected records, invalid-role URLs, and mobile sidebar and record cards. Use fictional details only. Production preview URLs must redirect to login.
+
+The sandbox validated strict TypeScript for fixture modules and ran all 28 unit tests using Node 22.16 (the project runtime remains the user's approved Node 24). It transpiled changed TS/TSX and compiled CSS/Tailwind in a mocked static renderer. Chromium checked 63 role/tab/detail/state previews at 10 viewport widths (320–1920px); no page-level overflow was detected. These are not full Next.js build, live React/Radix interaction, or real API tests. Those checks remain pending in the user's environment and subsequent integration steps.

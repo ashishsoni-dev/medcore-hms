@@ -1,0 +1,35 @@
+# Dependencies and generated output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local data and OS files
+.DS_Store
+Thumbs.db
+
+# Provided project references and patch instructions
+/MedCore HMS.zip
+/Med core HMS Official PRD.docx
+/MedCore_HMS_Updated_Roadmap_v1.1.docx
+/MedCore_HMS_27_Approved_Screens.zip
+/MedCore_HMS_Development_Workflow_Instructions.md
+/PATCH_README.md
+
+# Generated Prisma client and unapplied migration preview
+/backend/src/generated/prisma/
+/backend/prisma/initial.preview.sql
+
+# Local browser test output
+/frontend/test-results/
+/frontend/playwright-report/
