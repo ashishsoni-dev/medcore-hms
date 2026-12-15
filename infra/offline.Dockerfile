@@ -20,7 +20,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/types/package.json ./packages/types/
 COPY backend/package.json ./backend/
 COPY frontend/package.json ./frontend/
-RUN pnpm install --frozen-lockfile --prod=false
+RUN SCARF_ANALYTICS=false pnpm install --frozen-lockfile --prod=false
 COPY packages/types/ ./packages/types/
 COPY infra/offline-image-smoke.cjs ./infra/
 

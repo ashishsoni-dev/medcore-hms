@@ -32,6 +32,8 @@ backend/prisma/verify.cjs
 backend/scripts/bootstrap-admin.cjs
 backend/scripts/configure-auth.cjs
 backend/scripts/configure-clinical.cjs
+backend/scripts/generate-openapi.cjs
+backend/scripts/preview-openapi.cjs
 backend/scripts/read-local-auth.cjs
 backend/src/analytics/analytics-policy.ts
 backend/src/analytics/analytics-service.ts
@@ -169,6 +171,7 @@ backend/src/notifications/scheduler-policy.ts
 backend/src/notifications/stock-alerts.ts
 backend/src/notifications/worker-main.ts
 backend/src/observability/safe-log.ts
+backend/src/openapi/serve.ts
 backend/src/patients/patient-identity.ts
 backend/src/patients/patient-policy.ts
 backend/src/patients/patient-service.ts
@@ -278,6 +281,7 @@ backend/tests/notification-publisher-http.cjs
 backend/tests/notification-publisher.test.cjs
 backend/tests/notification-record.test.cjs
 backend/tests/offline-demo-browser-check.cjs
+backend/tests/openapi.test.cjs
 backend/tests/operational-dashboard-http-scenario.cjs
 backend/tests/operational-dashboard.test.cjs
 backend/tests/patient-http-check.cjs
@@ -352,6 +356,7 @@ docs/rbac-bootstrap.md
 docs/scheduled-notifications.md
 docs/session-management.md
 docs/staff-management.md
+docs/swagger-openapi.md
 docs/test-payment-gateways.md
 docs/ward-directory.md
 frontend/app/(auth)/auth.css

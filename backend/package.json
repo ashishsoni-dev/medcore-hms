@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "nest start --watch",
-    "build": "nest build",
+    "build": "nest build && node scripts/generate-openapi.cjs",
     "start": "node dist/main.js",
     "lint": "eslint src --max-warnings 0",
     "typecheck": "tsc --noEmit",
@@ -98,7 +98,8 @@
     "redis": "5.x",
     "reflect-metadata": "0.2.x",
     "rxjs": "7.x",
-    "socket.io": "4.8.4"
+    "socket.io": "4.8.4",
+    "swagger-ui-dist": "5.36.0"
   },
   "devDependencies": {
     "@eslint/js": "9.x",
@@ -115,5 +116,8 @@
     "supertest": "7",
     "typescript": "5.x",
     "typescript-eslint": "8.x"
+  },
+  "scarfSettings": {
+    "enabled": false
   }
 }

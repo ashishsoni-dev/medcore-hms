@@ -12,6 +12,7 @@ import {
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import { apiDocumentation } from '../openapi/serve';
 import { AppModule } from '../app.module';
 import { AuthRuntime } from './auth-runtime';
 import { takeRateLimit } from './auth-redis';
@@ -216,6 +217,8 @@ export async function createAuthApplication(
         );
     });
   });
+  const docs = apiDocumentation(runtime.config.mode, process.env.MEDCORE_API_DOCS);
+  if (docs) app.use(docs);
   // The raw parser consumes only the two exact POST routes before JSON parsing.
   // It has its own bounded size and rejects compressed payloads. All ordinary
   // requests retain the existing 16kb JSON limit and browser CSRF middleware.
