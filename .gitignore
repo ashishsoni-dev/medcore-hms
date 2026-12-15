@@ -33,3 +33,26 @@ Thumbs.db
 # Local browser test output
 /frontend/test-results/
 /frontend/playwright-report/
+
+# Additional local secrets, backups and distribution artifacts
+*.env
+*.env.*
+!*.env.example
+!*.env.*.example
+*.dpapi
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.db
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.bak
+*.dump
+attachments/
+uploads/
+local-data/
