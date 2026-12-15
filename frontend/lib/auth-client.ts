@@ -296,6 +296,8 @@ export function authErrorMessage(
     return 'This report could not be generated. Try a smaller scope or date range.';
   if (error.code === 'ONLINE_SERVICE_REQUIRED')
     return 'This service requires online configuration.';
+  if (error.code === 'REVIEW_ACCESS_REQUIRED')
+    return 'Reviewer access expired or is missing. Open /review-access to continue.';
   if (error.code === 'GOOGLE_FAILED')
     return 'Google sign-in could not be completed. Link an existing verified account first, or sign in with your password.';
   if (error.status === 429) {
@@ -365,7 +367,15 @@ export function localApiOrigin(
   mode: string | undefined,
   browserOrigin: string,
   localDemoBuild?: string,
+  hostedDemoBuild?: string,
 ): string {
+  if (hostedDemoBuild === 'true') {
+    if (mode !== 'production' || localDemoBuild === 'true' ||
+        !/^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.onrender\.com$/.test(browserOrigin))
+      throw new AuthClientError(503, 'ONLINE_SERVICE_REQUIRED');
+    // Same-origin HTTPS: no cross-site cookie or third-party API origin.
+    return `${browserOrigin}/api/medcore`;
+  }
   // A compiled offline demo is opt-in at build time and loopback-only.
   // This does not enable development previews or authorize a hosted origin.
   if (mode !== 'development' && !(mode === 'production' && localDemoBuild === 'true'))
@@ -4741,6 +4751,7 @@ export function authClient() {
     process.env.NODE_ENV,
     window.location.origin,
     process.env.NEXT_PUBLIC_MEDCORE_LOCAL_DEMO,
+    process.env.NEXT_PUBLIC_MEDCORE_HOSTED_DEMO,
   );
   if (!navigator.locks || typeof BroadcastChannel === 'undefined')
     throw new AuthClientError(503, 'BROWSER_UNSUPPORTED');

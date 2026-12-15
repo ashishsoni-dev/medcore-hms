@@ -115,7 +115,8 @@ export function LiveNotificationProvider({ user, children }: { user: CurrentUser
         await authClient().connectNotificationSocket(user, (origin, token) => {
           if (!usable()) return;
           closeSocket();
-          const next = io(origin, { path: '/socket.io', transports: ['websocket'], auth: { token }, withCredentials: false, autoConnect: false, reconnection: false, forceNew: true, timeout: 8000 });
+          const target = new URL(origin);
+          const next = io(target.origin, { path: `${target.pathname.replace(/\/$/, '')}/socket.io`, transports: ['websocket'], auth: { token }, withCredentials: false, autoConnect: false, reconnection: false, forceNew: true, timeout: 8000 });
           socket = next;
           const current = () => usable() && socket === next;
           next.on('connect', () => { next.auth = {}; if (current()) { setConnected(true); refresh(); } });

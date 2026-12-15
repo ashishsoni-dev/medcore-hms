@@ -570,6 +570,8 @@ infra/chromium-launcher.sh
 infra/chromium-seccomp.json
 infra/compose.offline.yaml
 infra/compose.yaml
+infra/hosted-gateway.cjs
+infra/hosted-gateway.test.cjs
 infra/offline-image-smoke.cjs
 infra/offline-nginx.conf
 infra/offline.Dockerfile

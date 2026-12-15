@@ -161,6 +161,16 @@ test('compiled local demo transport is explicitly enabled and only accepts the e
   assert.equal(workspaceKind('production', 'DOCTOR', true), 'live');
 });
 
+test('hosted transport uses only same-origin HTTPS on Render and cannot enable local mode', () => {
+  const host = 'https://medcore-hms.onrender.com';
+  assert.equal(localApiOrigin('production', host, undefined, 'true'), `${host}/api/medcore`);
+  for (const origin of ['http://medcore-hms.onrender.com', 'https://medcore-hms.onrender.com.evil.invalid', 'https://evil.invalid', 'https://medcore-hms.onrender.com:444', 'https://medcore-hms.onrender.com/path', 'http://127.0.0.1:3000', 'https://user@medcore-hms.onrender.com'])
+    assert.throws(() => localApiOrigin('production', origin, undefined, 'true'));
+  assert.throws(() => localApiOrigin('production', host, 'true', 'true'));
+  assert.throws(() => localApiOrigin('development', host, undefined, 'true'));
+  assert.throws(() => localApiOrigin('production', host, undefined, 'false'));
+});
+
 test('every approved role menu matches a real backend grant and cannot open another role workspace', () => {
   for (const role of roles) {
     const user = profileFrom(profile(role));
