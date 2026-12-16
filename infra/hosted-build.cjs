@@ -33,6 +33,11 @@ function build(localCheck) {
   if (!localCheck) run(['install','--frozen-lockfile','--prod=false'],env);
   run(['--filter','@medcore/backend','db:generate'],env);
   run(['build'],env);
+  if (!localCheck) {
+    if (process.platform !== 'linux' || process.arch !== 'x64') throw new Error('Hosted browser requires Linux x64');
+    run(['--filter','@medcore/backend','exec','node','hosted-browser.mjs'],env);
+    run(['--filter','@medcore/backend','exec','node','hosted-browser.mjs','--smoke'],env);
+  }
   if (original !== hash()) throw new Error('Unexpected lockfile change');
   const id = readFileSync(join(root,'frontend','.next','BUILD_ID'),'utf8').trim();
   if (!id) throw new Error('Missing Next production build');

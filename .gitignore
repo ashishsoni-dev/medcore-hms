@@ -56,3 +56,6 @@ Thumbs.db
 attachments/
 uploads/
 local-data/
+
+# Hosted browser binaries
+/.browser-cache/
