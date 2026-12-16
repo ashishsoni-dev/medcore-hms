@@ -295,12 +295,26 @@ test('valid clinical, payment and upload request shapes still deny expired sessi
   }
 });
 
-test('public auth controller issues CSRF only to the exact origin and reports disabled Google without external requests', async () => {
+test('public auth controller issues CSRF only to the exact origin or same-origin browser fetch and reports disabled Google without external requests', async () => {
   const auth = new (classes.get('AuthController'))(runtime());
   const req = request('GET /csrf', false), res = response();
   await rejectsStatus(() => auth.csrf(req, res), 403, 'missing origin');
   req.headers.origin = 'https://untrusted.example.invalid';
   await rejectsStatus(() => auth.csrf(req, res), 403, 'foreign origin');
+  Object.assign(req.headers, { 'sec-fetch-site': 'same-origin', 'sec-fetch-mode': 'cors', 'sec-fetch-dest': 'empty' });
+  await rejectsStatus(() => auth.csrf(req, res), 403, 'foreign origin with metadata');
+  req.headers.origin = 'null';
+  await rejectsStatus(() => auth.csrf(req, res), 403, 'null origin');
+  delete req.headers.origin;
+  for (const site of ['cross-site', 'same-site', 'none']) {
+    req.headers['sec-fetch-site'] = site;
+    await rejectsStatus(() => auth.csrf(req, res), 403, site);
+  }
+  req.headers['sec-fetch-site'] = 'same-origin';
+  req.headers['sec-fetch-mode'] = 'navigate';
+  await rejectsStatus(() => auth.csrf(req, res), 403, 'navigation');
+  req.headers['sec-fetch-mode'] = 'cors';
+  assert.equal(auth.csrf(req, res).success, true);
   req.headers.origin = origin;
   const result = auth.csrf(req, res);
   assert.equal(result.success, true);

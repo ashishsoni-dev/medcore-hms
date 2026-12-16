@@ -126,6 +126,12 @@ test('same-origin REST proxy preserves bytes, credentials and cookies; strips un
   assert.equal(response.headers['set-cookie'].length,2);
   assert.equal(response.headers['cache-control'],'private, no-store');
   assert.equal(response.headers['referrer-policy'],'no-referrer');
+  const csrf = await call(prefix+'/csrf', {headers:{Cookie:ticket, 'Sec-Fetch-Site':'same-origin', 'Sec-Fetch-Mode':'cors', 'Sec-Fetch-Dest':'empty'}});
+  const metadata = JSON.parse(csrf.body).headers;
+  assert.equal(metadata.origin, undefined);
+  assert.equal(metadata['sec-fetch-site'], 'same-origin');
+  assert.equal(metadata['sec-fetch-mode'], 'cors');
+  assert.equal(metadata['sec-fetch-dest'], 'empty');
   const file = await call(prefix+'/binary',{headers:{Cookie:ticket}});
   assert.deepEqual(file.body,Buffer.from([0,255,128,1]));
 });

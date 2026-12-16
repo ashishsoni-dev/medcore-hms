@@ -1136,7 +1136,7 @@ export function createAuthClient(transport: AuthTransport) {
         credentials: 'include',
         cache: 'no-store',
         redirect: 'error',
-        referrerPolicy: 'no-referrer',
+        referrerPolicy: /^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.onrender\.com\/api\/medcore$/.test(transport.origin) ? 'same-origin' : 'no-referrer',
         ...(method !== 'GET'
           ? { body: multipart ? body : JSON.stringify(body) }
           : {}),

@@ -135,7 +135,15 @@ export class AuthController {
   @Get('csrf')
   @AuthFlow()
   csrf(@Req() req: AuthRequest, @Res({ passthrough: true }) res: AuthResponse) {
-    if (header(req.headers, 'origin') !== this.runtime.config.allowedOrigin)
+    const origin = header(req.headers, 'origin');
+    // Same-origin browser GET fetches omit Origin. Fetch Metadata is browser-controlled.
+    // Never accept an explicit foreign/null Origin or relax write-request validation.
+    const sameOriginFetch =
+      req.headers.origin === undefined &&
+      header(req.headers, 'sec-fetch-site') === 'same-origin' &&
+      ['cors', 'same-origin'].includes(header(req.headers, 'sec-fetch-mode') ?? '') &&
+      header(req.headers, 'sec-fetch-dest') === 'empty';
+    if (origin !== this.runtime.config.allowedOrigin && !sameOriginFetch)
       throw new AuthHttpError(403, 'ORIGIN_DENIED', 'Request origin denied.');
     const issued = this.runtime.csrf.issue(req.headers);
     res.setHeader('Set-Cookie', [issued.cookie]);

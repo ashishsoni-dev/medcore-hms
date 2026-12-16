@@ -171,6 +171,22 @@ test('hosted transport uses only same-origin HTTPS on Render and cannot enable l
   assert.throws(() => localApiOrigin('production', host, undefined, 'false'));
 });
 
+test('hosted login fetches preserve same-origin referrer policy for CSRF and writes', async () => {
+  const calls = [];
+  const client = createAuthClient({
+    origin: localApiOrigin('production', 'https://medcore-hms.onrender.com', undefined, 'true'),
+    lock: serialized(), now: () => time, changed: () => {},
+    fetch: async (url, init) => {
+      calls.push([new URL(url).pathname, init.referrerPolicy]);
+      return new Response(JSON.stringify(new URL(url).pathname.endsWith('/csrf')
+        ? good({ csrfToken: cs }) : { success: false, error: { code: 'UNAUTHORIZED' } }),
+        { status: new URL(url).pathname.endsWith('/csrf') ? 200 : 401 });
+    },
+  });
+  await assert.rejects(client.login({ email: 'x@example.invalid', password: 'Sample123!' }));
+  assert.deepEqual(calls, [['/api/medcore/csrf', 'same-origin'], ['/api/medcore/auth/login', 'same-origin']]);
+});
+
 test('every approved role menu matches a real backend grant and cannot open another role workspace', () => {
   for (const role of roles) {
     const user = profileFrom(profile(role));

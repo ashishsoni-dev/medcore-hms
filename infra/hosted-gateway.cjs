@@ -10,7 +10,7 @@ const cookieName = '__Host-medcore_reviewer';
 const lifetime = 8 * 60 * 60;
 const maxBody = 22 * 1024 * 1024;
 const hexKey = /^[0-9a-f]{64}$/;
-const apiHeaders = ['accept', 'accept-language', 'authorization', 'content-type', 'content-length', 'content-encoding', 'content-transfer-encoding', 'cookie', 'origin', 'user-agent', 'x-csrf-token', 'range'];
+const apiHeaders = ['accept', 'accept-language', 'authorization', 'content-type', 'content-length', 'content-encoding', 'content-transfer-encoding', 'cookie', 'origin', 'user-agent', 'x-csrf-token', 'range', 'sec-fetch-site', 'sec-fetch-mode', 'sec-fetch-dest'];
 const frontendHeaders = ['accept', 'accept-language', 'accept-encoding', 'cookie', 'user-agent', 'rsc', 'next-router-state-tree', 'next-router-prefetch', 'next-router-segment-prefetch', 'next-url', 'if-none-match', 'if-modified-since', 'range', 'sec-fetch-dest', 'sec-fetch-mode', 'sec-fetch-site'];
 const commonHeaders = { 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'x-robots-tag': 'noindex, nofollow, noarchive', 'strict-transport-security': 'max-age=31536000' };
 const gateHeaders = { ...commonHeaders, 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" };
