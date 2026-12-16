@@ -76,12 +76,26 @@ test('readiness, correct host, and reviewer gate protect all upstream requests',
   assert.equal((await call(prefix+'/auth/me')).status, 403);
   assert.equal((await call(prefix+'/health', { headers: { 'x-middleware-subrequest':'middleware','x-forwarded-for':'127.0.0.1','authorization':'Bearer fake' } })).status, 403);
   assert.equal((await call('/_next/static/example.js')).status, 303);
-  assert.equal((await call('/review-access')).status, 200);
+  const page = await call('/review-access');
+  assert.equal(page.status, 200);
+  assert.equal(page.headers['referrer-policy'], 'same-origin');
+  const head = await call('/review-access', { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.equal(head.body.length, 0);
+  assert.equal(head.headers['referrer-policy'], 'same-origin');
+  assert.equal(head.headers['set-cookie'], undefined);
   assert.equal(apiRequests, 0); assert.equal(frontendRequests, 0);
 });
 test('key submission requires exact origin and creates an expiring secure cookie, never discloses key', async () => {
   assert.equal((await gate(`key=${key}`, { Origin:'https://evil.invalid' })).status, 403);
-  assert.equal((await gate('key=wrong')).status, 403);
+  for (const bad of ['null', '']) {
+    const rejected = await gate(`key=${key}`, { Origin: bad });
+    assert.equal(rejected.status, 403);
+    assert.equal(rejected.headers['set-cookie'], undefined);
+  }
+  const wrong = await gate('key=wrong');
+  assert.equal(wrong.status, 403);
+  assert.equal(wrong.headers['referrer-policy'], 'same-origin');
   assert.equal((await gate(`key=${key}&key=${key}`)).status, 403);
   const response = await gate(`key=${key}`);
   assert.equal(response.status, 303); assert.equal(response.headers.location, '/');
@@ -111,6 +125,7 @@ test('same-origin REST proxy preserves bytes, credentials and cookies; strips un
   assert.equal(observed.headers['x-forwarded-host'],host); assert.equal(observed.headers['x-forwarded-proto'],'https');
   assert.equal(response.headers['set-cookie'].length,2);
   assert.equal(response.headers['cache-control'],'private, no-store');
+  assert.equal(response.headers['referrer-policy'],'no-referrer');
   const file = await call(prefix+'/binary',{headers:{Cookie:ticket}});
   assert.deepEqual(file.body,Buffer.from([0,255,128,1]));
 });

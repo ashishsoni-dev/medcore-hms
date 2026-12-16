@@ -61,7 +61,7 @@ function ticketSigner(key) {
   };
 }
 function gatePage(res, failed = false) {
-  reply(res, failed ? 403 : 200, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MedCore HMS - Reviewer access</title><style>body{margin:0;background:#eaf8f6;color:#12313b;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{width:min(390px,82vw);padding:28px;background:white;border:1px solid #cfe7e5;border-radius:14px}label,input,button{display:block}input,button{box-sizing:border-box;width:100%;padding:12px;margin-top:10px;border:1px solid #b7d4d2;border-radius:8px}button{background:#007e77;color:white;font-weight:600}p{line-height:1.5}</style><main><h1>MedCore HMS</h1><h2>Reviewer access</h2><p>Fictional internship demonstration. Enter the private reviewer access key supplied with your review instructions. Do not enter real patient data.</p>${failed ? '<p role="alert">Access denied. Check your reviewer key.</p>' : ''}<form method="post" action="/review-access"><label for="key">Reviewer access key</label><input id="key" name="key" type="password" required maxlength="64" autocomplete="off" spellcheck="false"><button type="submit">Continue</button></form></main></html>`, { 'content-type': 'text/html; charset=utf-8' });
+  reply(res, failed ? 403 : 200, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MedCore HMS - Reviewer access</title><style>body{margin:0;background:#eaf8f6;color:#12313b;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{width:min(390px,82vw);padding:28px;background:white;border:1px solid #cfe7e5;border-radius:14px}label,input,button{display:block}input,button{box-sizing:border-box;width:100%;padding:12px;margin-top:10px;border:1px solid #b7d4d2;border-radius:8px}button{background:#007e77;color:white;font-weight:600}p{line-height:1.5}</style><main><h1>MedCore HMS</h1><h2>Reviewer access</h2><p>Fictional internship demonstration. Enter the private reviewer access key supplied with your review instructions. Do not enter real patient data.</p>${failed ? '<p role="alert">Access denied. Check your reviewer key.</p>' : ''}<form method="post" action="/review-access"><label for="key">Reviewer access key</label><input id="key" name="key" type="password" required maxlength="64" autocomplete="off" spellcheck="false"><button type="submit">Continue</button></form></main></html>`, { 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'same-origin' });
 }
 function selectedHeaders(req, keys, origin) {
   const result = { host: origin.host, 'x-forwarded-host': origin.host, 'x-forwarded-proto': 'https' };
@@ -102,7 +102,7 @@ function createHostedGateway({ origin: rawOrigin, reviewerKey, frontendPort = 30
     if (req.headers.host !== origin.host) { reply(res, 421); return; }
     if (!ready()) { reply(res, 503, 'Demo unavailable.'); return; }
     if (route.path === reviewerPath && !route.query) {
-      if (req.method === 'GET') { gatePage(res); return; }
+      if (req.method === 'GET' || req.method === 'HEAD') { gatePage(res); return; }
       if (req.method !== 'POST' || req.headers.origin !== origin.origin || !/^application\/x-www-form-urlencoded(?:;\s*charset=utf-8)?$/i.test(req.headers['content-type'] || '') || req.headers['content-encoding']) { reply(res, 403); return; }
       try {
         let size = 0; const chunks = [];
