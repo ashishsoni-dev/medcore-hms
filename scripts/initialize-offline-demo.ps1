@@ -46,7 +46,7 @@ if ($VerifyOnly) {
         if ($plan.format -ne 1 -or @($plan.accounts).Count -ne 25 -or @($plan.accounts.role | Sort-Object -Unique).Count -ne 9) { throw 'Unexpected offline fixture plan.' }
         $accounts = @()
         foreach ($account in $plan.accounts) {
-            $accounts += [PSCustomObject]@{ email = $account.email; role = $account.role; hospitalId = $account.hospitalId; password = ('MedCoreDemo9!' + (New-OfflineSecret).Substring(0,36)) }
+            $accounts += [PSCustomObject]@{ email = $account.email; role = $account.role; hospitalId = $account.hospitalId; password = 'Pass@1234' }
         }
         $createdAt = $plan.createdAt
         if ($createdAt -is [DateTime]) { $createdAt = $createdAt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ", [Globalization.CultureInfo]::InvariantCulture) }

@@ -31,7 +31,7 @@ The importer verifies source/image hashes and refuses conflicting pre-existing t
 
 ## Sign in
 
-Open http://127.0.0.1:3000/login (use the exact 127.0.0.1 address). Passwords are unique per installation and protected with Windows CurrentUser DPAPI; no universal passwords are shipped. Run this explicit command to copy a selected demo password into your clipboard and display its fictional login email:
+Open http://127.0.0.1:3000/login (use the exact 127.0.0.1 address). All 25 fictional accounts in a fresh offline installation use `Pass@1234`. This shared password is for loopback-only demonstration, never real data or public deployment. The credential envelope remains protected with Windows CurrentUser DPAPI. Run this explicit command to copy a selected demo password into your clipboard and display its fictional login email:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\copy-offline-demo-login.ps1 -Role PATIENT -Hospital a
@@ -51,7 +51,7 @@ Use these role codes (hospital `a` or `b`; platform administrator ignores hospit
 | ACCOUNTANT | demo.a.accounts@example.invalid |
 | PATIENT | demo.a.patient@example.invalid |
 
-Disable clipboard sync/history before copying passwords. Paste into the local login form and clear the clipboard afterward (`Set-Clipboard -Value ''`). Do not share protected credential files or plaintext passwords. Log out between roles. The offline demo is not intended for real patients or public network exposure.
+Disable clipboard sync/history before copying passwords. Paste into the local login form and clear the clipboard afterward (`Set-Clipboard -Value ''`). Do not share protected credential files or real credentials. Log out between roles. The offline demo is not intended for real patients or public network exposure.
 
 ## Verify offline and restart
 
@@ -77,7 +77,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-offline-
 if ($LASTEXITCODE -ne 0) { throw 'Restart browser verification failed' }
 ```
 
-`-VerifyOnly` verifies the original 25 accounts, baseline database counts and private signatures without resetting data. Stop retains PostgreSQL, Redis and attachment volumes, and keys under `%LOCALAPPDATA%\MedCoreHMS\offline\<installation-id>`. Never delete volumes, remove the installation state, regenerate its keys, run `down -v`, or move the root to repair an error. Preserve state and report the failure. The package includes no actual database/secret files; each fresh installation independently seeds new credentials. If image fingerprints conflict, do not remove unrelated images automatically.
+`-VerifyOnly` verifies the original 25 accounts, baseline database counts and private signatures without resetting data. Stop retains PostgreSQL, Redis and attachment volumes, and keys under `%LOCALAPPDATA%\MedCoreHMS\offline\<installation-id>`. Never delete volumes, remove the installation state, regenerate its keys, run `down -v`, or move the root to repair an error. Preserve state and report the failure. The package includes no actual database/secret files; each fresh installation independently seeds fictional accounts and generates unique infrastructure secrets. If image fingerprints conflict, do not remove unrelated images automatically.
 
 ## Boundaries and evidence
 

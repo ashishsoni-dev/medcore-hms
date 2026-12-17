@@ -16,7 +16,7 @@ try {
     $credential = [System.Management.Automation.PSCredential]::new('demo',$secure)
     $payload = $credential.GetNetworkCredential().Password | ConvertFrom-Json
     $selected = @($payload.accounts | Where-Object { $_.email -ceq $email -and $_.role -ceq $Role })
-    if ($payload.format -ne 1 -or @($payload.accounts).Count -ne 25 -or $selected.Count -ne 1 -or $selected[0].password -cnotmatch '^MedCoreDemo9![0-9a-f]{36}$') { throw 'Invalid selected demo account.' }
+    if ($payload.format -ne 1 -or @($payload.accounts).Count -ne 25 -or $selected.Count -ne 1 -or ($selected[0].password -cne 'Pass@1234' -and $selected[0].password -cnotmatch '^MedCoreDemo9![0-9a-f]{36}$')) { throw 'Invalid selected demo account.' }
     Set-Clipboard -Value $selected[0].password
     Write-Host "Email: $email"
     Write-Host 'Password copied to clipboard. Paste into the local login form; clear the clipboard afterwards. Avoid synced clipboard/history when using passwords.'

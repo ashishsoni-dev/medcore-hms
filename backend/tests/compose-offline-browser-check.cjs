@@ -28,9 +28,9 @@ function validateCredentials(payload) {
   const map = new Map(payload.accounts.map(a=>[a.email,a]));
   for (const account of plan.accounts) {
     const supplied = map.get(account.email);
-    check(supplied && supplied.role === account.role && supplied.hospitalId === account.hospitalId && /^MedCoreDemo9![0-9a-f]{36}$/.test(supplied.password), 'Invalid demo account');
+    check(supplied && supplied.role === account.role && supplied.hospitalId === account.hospitalId && supplied.password === 'Pass@1234', 'Invalid demo account');
   }
-  check(new Set(payload.accounts.map(a=>a.password)).size === payload.accounts.length, 'Non-unique demo passwords');
+  check(payload.accounts.every(a=>a.password === 'Pass@1234'), 'Unexpected offline demo password');
   return names.map(name=>{
     const email = `${name}@example.invalid`;
     const account = plan.accounts.find(a=>a.email===email);

@@ -1,5 +1,5 @@
 // Fictional seed plan. Disposable verification by default; explicit Windows local CLI for permanent initialization.
-// No hard-coded passwords, provider calls, destructive updates, or existing data changes.
+// Shared fictional password is accepted only by the guarded offline Compose seed; normal local seed remains random.
 const { createHash, randomBytes } = require('node:crypto');
 const assert = require('node:assert/strict');
 
@@ -431,7 +431,7 @@ function offlineCredentialPayload(input, plan) {
   assert.equal(new Date(input.createdAt).toISOString(), input.createdAt);
   assert.ok(Array.isArray(input.accounts));
   assert.equal(input.accounts.length, plan.accounts.length);
-  assert.equal(new Set(input.accounts.map(a => a.password)).size, plan.accounts.length);
+  assert.ok(input.accounts.every(a => a.password === 'Pass@1234'));
   return plan.accounts.map(account => {
     const matches = input.accounts.filter(a => a.email === account.email);
     assert.equal(matches.length, 1);
@@ -439,7 +439,7 @@ function offlineCredentialPayload(input, plan) {
     assert.deepEqual(Object.keys(supplied).sort(), ['email','hospitalId','password','role']);
     assert.equal(supplied.role, account.role);
     assert.equal(supplied.hospitalId, account.hospitalId);
-    assert.match(supplied.password, /^MedCoreDemo9![0-9a-f]{36}$/);
+    assert.equal(supplied.password, 'Pass@1234');
     return { ...account, password: supplied.password };
   });
 }
